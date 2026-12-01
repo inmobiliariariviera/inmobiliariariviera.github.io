@@ -37,6 +37,7 @@ export type PropertyRow = {
   description: string;
   images: string[] | null;
   status: PropertyStatus;
+  published_at: string | null;
   created_at: string;
   updated_at: string;
 };

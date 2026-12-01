@@ -1,7 +1,6 @@
-import { Facebook, Instagram, Mail, Youtube } from "lucide-react";
+import { Mail } from "lucide-react";
 import { Link } from "wouter";
 import { BUSINESS_EMAIL } from "@/lib/contact";
-import { createFacebookShareUrl, INSTAGRAM_PROFILE_URL, YOUTUBE_CHANNEL_URL } from "@/lib/social";
 
 export default function SiteFooter() {
   return (
@@ -21,17 +20,6 @@ export default function SiteFooter() {
           <a href="/?seccion=preguntas">Preguntas</a>
           <a href="/?seccion=resenas">Reseñas</a>
           <a href="/?seccion=contacto">Contacto</a>
-        </nav>
-        <nav className="footer-social-icons" aria-label="Redes sociales de RIVIERA">
-          <a className="footer-social-icon" href={INSTAGRAM_PROFILE_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram de RIVIERA" title="Instagram">
-            <Instagram size={16} aria-hidden="true" />
-          </a>
-          <a className="footer-social-icon" href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" aria-label="Canal de YouTube de RIVIERA" title="YouTube">
-            <Youtube size={16} aria-hidden="true" />
-          </a>
-          <a className="footer-social-icon" href={createFacebookShareUrl()} target="_blank" rel="noopener noreferrer" aria-label="Compartir RIVIERA en Facebook" title="Facebook">
-            <Facebook size={16} aria-hidden="true" />
-          </a>
         </nav>
         <span className="footer-copyright" data-text="© 2026 RIVIERA">© 2026 RIVIERA</span>
       </div>

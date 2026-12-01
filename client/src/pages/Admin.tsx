@@ -179,7 +179,7 @@ export default function Admin() {
   const pendingTasks = followUps.filter((task) => task.status === "pending");
   const overdueTasks = pendingTasks.filter((task) => new Date(task.due_at).getTime() < Date.now());
   const activeListings = properties.filter((item) => ["published", "sold", "rented"].includes(item.status)).length;
-  const reviewDueProperties = properties.filter((item) => item.status === "published" && item.created_at && Date.now() - new Date(item.created_at).getTime() >= 90 * 86400000);
+  const reviewDueProperties = properties.filter((item) => item.status === "published" && item.published_at && Date.now() - new Date(item.published_at).getTime() >= 90 * 86400000);
   const role = (profile?.role ?? "user") as Role;
   const isAdmin = role === "owner" || role === "admin";
   useEffect(() => { if (!isAdmin && ["operations", "audit", "team"].includes(tab)) setTab("overview"); }, [isAdmin, tab]);
@@ -439,7 +439,7 @@ export default function Admin() {
   const visibleTabs = tabs.filter((item) => item.id === "audit" ? isAdmin : item.id === "team" ? canManageTeam : item.id === "operations" ? isAdmin : item.id === "rentals" ? ["owner", "admin", "manager", "secretary"].includes(role) : true);
   return (
     <div className="app-shell admin-shell">
-      <AdminHeader roleLabel={roleNames[role]} notifications={isAdmin ? reviewDueProperties.map((item) => `${item.title} · ${Math.floor((Date.now() - new Date(item.created_at).getTime()) / 86400000)} días publicada`) : []} onNotificationClick={() => setTab("operations")} onSignOut={signOut} showNotifications={isAdmin} />
+      <AdminHeader roleLabel={roleNames[role]} notifications={isAdmin ? reviewDueProperties.map((item) => `${item.title} · ${Math.floor((Date.now() - new Date(item.published_at!).getTime()) / 86400000)} días publicada`) : []} onNotificationClick={() => setTab("operations")} onSignOut={signOut} showNotifications={isAdmin} />
       <main className="admin-main">
         <aside className="admin-sidebar">
           <div className="admin-sidebar-heading"><span className="admin-avatar"><ShieldCheck size={19} /></span><div><strong>Administración</strong><small>{profile.full_name || session.user.email}</small></div></div>
