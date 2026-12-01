@@ -2585,3 +2585,32 @@ html[data-theme="dark"] .role-badge, html[data-theme="dark"] .admin-count-pill, 
 html[data-theme="dark"] .admin-primary-button { box-shadow: 0 7px 18px rgba(0,0,0,.25); }
 html[data-theme="dark"] .admin-secondary-button { background: #1b2638; border-color: #3b4a62; color: #e0e8f5; }
 html[data-theme="dark"] .admin-secondary-button:hover { background: #273650; border-color: #5a70b4; color: #fff; }
+
+/* Corrección definitiva del estado de búsqueda abierto: una regla histórica con
+   mayor especificidad volvía a flex y hacía que el formulario expulsara la nav. */
+@media (min-width: 851px) {
+  .site-header.search-open .header-inner {
+    display: grid !important;
+    grid-template-columns: minmax(185px,220px) minmax(145px,230px) minmax(0,1fr) auto !important;
+    grid-template-areas: "brand search nav tools" !important;
+    gap: clamp(8px,1.2vw,18px) !important;
+  }
+  .site-header.search-open .brand-lockup { grid-area: brand !important; }
+  .site-header.search-open .header-search-popover {
+    grid-area: search !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    flex: none !important;
+    margin: 0 !important;
+  }
+  .site-header.search-open .header-nav {
+    grid-area: nav !important;
+    min-width: 0 !important;
+    width: auto !important;
+    margin-left: 0 !important;
+    justify-content: flex-end !important;
+  }
+  .site-header.search-open .header-tools { grid-area: tools !important; }
+}
