@@ -51,7 +51,6 @@ export default function PropertyAside({ property }: { property: Property }) {
           <span>{property.operation}</span>
           {!property.demo && property.status === "sold" && <span className="property-status-sold">Vendido</span>}
           {!property.demo && property.status === "rented" && <span className="property-status-rented">Alquilado</span>}
-          {!property.demo && property.status === "published" && <span className="property-status-published">Publicado</span>}
         </div>
         <div className="contact-actions">
           {!property.demo ? <button className="button button-primary property-inquiry-cta" type="button" onClick={scrollToInquiry}><MessageSquareText size={17} /> Consultar esta propiedad</button> : <a className="button button-primary" href={BUSINESS_PHONE_TEL}><Phone size={17} /> Contactar</a>}

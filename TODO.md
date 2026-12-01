@@ -1,4 +1,6 @@
-
+## Ajustes de vista previa de propiedades
+- [x] Las etiquetas flotantes de operación (Venta/Alquiler) y estado (Vendido/Alquilado) permanecen visibles sobre la imagen sin depender de hover.
+- [x] La etiqueta «Publicado» no aparece en la ficha ni en el resumen público de la propiedad.
 
 ## Seguridad, publicación y validación
 - [x] El formulario público de consultas usa una Edge Function con validación del lado servidor, Turnstile, límite de 5 envíos por 15 minutos por hash HMAC de IP y campos CRM controlados por el servidor.
