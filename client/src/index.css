@@ -2671,3 +2671,20 @@ html[data-theme="dark"] .admin-secondary-button:hover { background: #273650; bor
   .app-shell:not(.admin-shell) .header-theme-toggle,
   .app-shell:not(.admin-shell) .header-search-toggle { color: #fff; }
 }
+
+/* Contraste de la barra transparente sobre el hero claro de RIVIERA. */
+@media (min-width: 601px) {
+  html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .brand-text strong { color: #1d2c83; text-shadow: none; }
+  html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .brand-text small { color: #64719b; text-shadow: none; }
+  html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .header-nav,
+  html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .header-nav > a,
+  html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .header-operation-menu > a { color: #35455c; text-shadow: none; }
+  html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .header-nav > a:hover,
+  html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .header-operation-menu > a:hover { color: #1d2c83; }
+  html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .header-category-toggle,
+  html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .header-theme-toggle,
+  html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .header-search-toggle { color: #1d2c83; }
+  html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .header-theme-toggle:hover,
+  html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .header-search-toggle:hover,
+  html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .header-search-toggle[aria-expanded="true"] { background: rgba(238,241,250,.82); border-color: rgba(29,44,131,.2); }
+}
