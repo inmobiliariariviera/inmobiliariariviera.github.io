@@ -2,7 +2,8 @@
 - [x] Las etiquetas flotantes de operación (Venta/Alquiler) y estado (Vendido/Alquilado) permanecen visibles sobre la imagen sin depender de hover.
 - [x] La etiqueta «Publicado» no aparece en la ficha ni en el resumen público de la propiedad.
 - [x] La URL https://inmobiliariariviera.github.io/propiedad/propiedad-en-san-rafael-mendoza/ muestra el contenido de la ficha también cuando los datos se insertan después de la vista de carga.
-- [x] La página pública y el panel admin usan el emblema de montañas en tamaño equilibrado como favicon desde el HTML compartido, con archivos versionados `/riviera-favicon.png` y `/riviera-favicon.ico`; ya no se usa la ruta genérica anterior `/favicon.ico`.
+- [x] La página pública y el panel admin usan el logo completo, sin recortes, como favicon desde el HTML compartido, con archivos versionados `/riviera-favicon.png` y `/riviera-favicon.ico`; ya no se usa la ruta genérica anterior `/favicon.ico`.
+- [x] La ficha «Propiedad en San Rafael, Mendoza.» ya no incluye el archivo del logo en su lista de fotos; conserva su foto real de la propiedad y el logo de marca del sitio.
 
 ## Seguridad, publicación y validación
 - [x] El formulario público de consultas usa una Edge Function con validación del lado servidor, Turnstile, límite de 5 envíos por 15 minutos por hash HMAC de IP y campos CRM controlados por el servidor.
