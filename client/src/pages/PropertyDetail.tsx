@@ -104,7 +104,7 @@ export default function PropertyDetail() {
         </nav>
         <div className="detail-title-row" data-scroll-reveal>
           <div>
-            <div className="detail-badges">{!property.demo && (property.status === "sold" ? <span className="property-status-sold">VENDIDO</span> : property.status === "rented" ? <span className="property-status-rented">ALQUILADO</span> : property.status === "published" ? <span className="property-status-published">PUBLICADO</span> : null)}<span className="document-badge"><Check size={13} /> {property.legalStatus}</span></div>
+            <div className="detail-badges">{!property.demo && (property.status === "sold" ? <span className="property-status-sold">VENDIDO</span> : property.status === "rented" ? <span className="property-status-rented">ALQUILADO</span> : null)}<span className="document-badge"><Check size={13} /> {property.legalStatus}</span></div>
             <h1>{property.title}</h1>
             <p className="detail-location"><MapPin size={17} aria-hidden="true" /> {property.location}, {property.region}</p>
           </div>
