@@ -2614,3 +2614,60 @@ html[data-theme="dark"] .admin-secondary-button:hover { background: #273650; bor
   }
   .site-header.search-open .header-tools { grid-area: tools !important; }
 }
+
+/* Barra pública inspirada en la referencia De Raíz: transparente sobre el hero,
+   enlaces planos y una jerarquía visual liviana. El panel admin conserva su header. */
+@media (min-width: 601px) {
+  .app-shell:not(.admin-shell) .site-header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 98px;
+    background: transparent;
+    border-bottom-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .app-shell:not(.admin-shell) .site-header.is-scrolled {
+    position: fixed;
+    height: 76px;
+    background: rgba(15,28,43,.94);
+    border-bottom-color: rgba(255,255,255,.16);
+    box-shadow: 0 8px 28px rgba(7,18,29,.2);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .app-shell:not(.admin-shell) .header-inner { max-width: 1380px; padding: 0 44px; }
+  .app-shell:not(.admin-shell) .brand-lockup { gap: 10px; }
+  .app-shell:not(.admin-shell) .brand-mark { width: 88px; height: 42px; flex-basis: 88px; }
+  .app-shell:not(.admin-shell) .brand-text strong,
+  .app-shell:not(.admin-shell) .brand-text small { color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.28); }
+  .app-shell:not(.admin-shell) .header-nav { gap: clamp(13px,1.45vw,25px); font-size: 10px; font-weight: 750; letter-spacing: .12em; color: #fff; }
+  .app-shell:not(.admin-shell) .header-nav > a,
+  .app-shell:not(.admin-shell) .header-operation-menu > a { min-height: 34px; padding: 0; border: 0; border-radius: 0; color: #fff; text-shadow: 0 1px 7px rgba(0,0,0,.3); }
+  .app-shell:not(.admin-shell) .header-nav > a:hover,
+  .app-shell:not(.admin-shell) .header-operation-menu > a:hover { color: #d9f48e; border: 0; box-shadow: none; transform: none; }
+  .app-shell:not(.admin-shell) .header-nav > a::before,
+  .app-shell:not(.admin-shell) .header-operation-menu > a::before { display: none; }
+  .app-shell:not(.admin-shell) .header-nav > a::after,
+  .app-shell:not(.admin-shell) .header-operation-menu > a::after { background: #c8ef65; bottom: 0; }
+  .app-shell:not(.admin-shell) .header-category-toggle { color: #fff; margin-left: 2px; }
+  .app-shell:not(.admin-shell) .header-category-toggle:hover { color: #d9f48e; background: transparent; border-color: transparent; }
+  .app-shell:not(.admin-shell) .header-theme-toggle,
+  .app-shell:not(.admin-shell) .header-search-toggle { color: #fff; }
+  .app-shell:not(.admin-shell) .header-theme-toggle:hover,
+  .app-shell:not(.admin-shell) .header-search-toggle:hover,
+  .app-shell:not(.admin-shell) .header-search-toggle[aria-expanded="true"] { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.35); box-shadow: none; }
+  .app-shell:not(.admin-shell) .header-search-popover { background: rgba(10,23,35,.8); border-color: rgba(255,255,255,.3); box-shadow: 0 12px 28px rgba(0,0,0,.2); }
+  .app-shell:not(.admin-shell) .header-search-popover input { color: #fff; }
+  .app-shell:not(.admin-shell) .header-search-popover input::placeholder { color: rgba(255,255,255,.72); }
+}
+@media (max-width: 600px) {
+  .app-shell:not(.admin-shell) .site-header { background: rgba(15,28,43,.92); border-bottom-color: rgba(255,255,255,.13); }
+  .app-shell:not(.admin-shell) .brand-text strong,
+  .app-shell:not(.admin-shell) .brand-text small { color: #fff; }
+  .app-shell:not(.admin-shell) .header-theme-toggle,
+  .app-shell:not(.admin-shell) .header-search-toggle { color: #fff; }
+}
