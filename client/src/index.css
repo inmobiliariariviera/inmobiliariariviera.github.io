@@ -2689,6 +2689,39 @@ html[data-theme="dark"] .admin-secondary-button:hover { background: #273650; bor
   html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .header-search-toggle[aria-expanded="true"] { background: rgba(238,241,250,.82); border-color: rgba(29,44,131,.2); }
 }
 
+/* El buscador queda pegado a CONTACTO en escritorio y no deja una caja residual al cerrar. */
+@media (min-width: 851px) {
+  .site-header.search-open .header-nav {
+    margin-right: calc(-1 * clamp(8px,1.2vw,18px)) !important;
+  }
+  .site-header:not(.search-open) .header-search-popover {
+    visibility: hidden !important;
+    pointer-events: none !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transition: none !important;
+  }
+  html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .site-header.search-open .header-search-popover {
+    background: rgba(249,251,255,.96) !important;
+    border-color: rgba(29,44,131,.22) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 26px rgba(22,37,97,.16) !important;
+  }
+  html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .site-header.search-open .header-search-popover input {
+    color: #243456 !important;
+  }
+  html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .site-header.search-open .header-search-popover input::placeholder {
+    color: #73809a !important;
+  }
+  html[data-theme="dark"] .app-shell:not(.admin-shell) .site-header.search-open .header-search-popover {
+    background: rgba(15,23,42,.96) !important;
+    border-color: rgba(203,213,225,.28) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 26px rgba(0,0,0,.28) !important;
+  }
+}
+
 /* El buscador abierto se ubica junto al final de la navegación (después de
    CONTACTO), nunca entre el logo y los enlaces. */
 @media (min-width: 851px) {

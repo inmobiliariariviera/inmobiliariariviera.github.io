@@ -3,7 +3,7 @@ import type { Session } from "@supabase/supabase-js";
 import {
   AlertTriangle, ArrowLeft, BadgeCheck, Bell, Building2, CalendarClock, Check, CheckCircle2,
   ClipboardList, Clock3, DollarSign, FileClock, Home, LoaderCircle, LogOut, Mail,
-  MapPin, Pencil, Phone, Plus, RefreshCw, Save, Search, ShieldCheck, Trash2, UploadCloud,
+  MapPin, Moon, Pencil, Phone, Plus, RefreshCw, Save, Search, ShieldCheck, Sun, Trash2, UploadCloud,
   Star, Users, WalletCards, X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -493,7 +493,18 @@ export default function Admin() {
 
 function AdminHeader({ roleLabel, notifications = [], onNotificationClick, onSignOut, showNotifications = false }: { roleLabel?: string; notifications?: string[]; onNotificationClick?: () => void; onSignOut?: () => void; showNotifications?: boolean }) {
   const [open, setOpen] = useState(false);
-  return <header className="admin-header"><a className="admin-header-brand" href="#/admin" aria-label="Inicio del panel"><img className="admin-header-logo" src={`${import.meta.env.BASE_URL}riviera-brand-mark.png`} alt="Logo de Inmobiliaria Riviera" /><span><strong>RIVIERA</strong><small>INMOBILIARIA</small></span></a><div className="admin-header-actions">{roleLabel && <span className="admin-header-user"><strong>{roleLabel}</strong></span>}{showNotifications && <div className="admin-notification-wrap"><button className={`admin-notification-button ${notifications.length ? "has-notifications" : ""}`} type="button" aria-label={notifications.length ? `${notifications.length} alertas de revisión` : "Sin alertas de revisión"} aria-expanded={open} onClick={() => setOpen(!open)}><Bell size={19}/><span>{notifications.length}</span></button>{open && <div className="admin-notification-menu"><strong><Bell size={16}/> {notifications.length ? `Revisiones pendientes (${notifications.length})` : "Sin alertas"}</strong>{notifications.length ? <><p>Estos avisos publicados llevan 90 días o más y conviene revisar su vigencia.</p><ul>{notifications.slice(0, 6).map((item) => <li key={item}>{item}</li>)}</ul>{notifications.length > 6 && <small>Y {notifications.length - 6} más…</small>}</> : <p>Por ahora no hay propiedades que requieran revisión por antigüedad.</p>}<button type="button" onClick={() => { setOpen(false); onNotificationClick?.(); }}>{notifications.length ? "Ver operaciones" : "Ir a operaciones"}</button></div>}</div>}{onSignOut && <button className="admin-header-signout" type="button" onClick={onSignOut}><LogOut size={17}/> <span>Salir</span></button>}</div></header>;
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    try { return window.localStorage.getItem("riviera-theme") === "dark" ? "dark" : "light"; }
+    catch { return "light"; }
+  });
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      window.localStorage.setItem("riviera-theme", theme);
+      window.localStorage.removeItem("champaqui-theme");
+    } catch { /* storage may be disabled */ }
+  }, [theme]);
+  return <header className="admin-header"><a className="admin-header-brand" href="#/admin" aria-label="Inicio del panel"><img className="admin-header-logo" src={`${import.meta.env.BASE_URL}riviera-brand-mark.png`} alt="Logo de Inmobiliaria Riviera" /><span><strong>RIVIERA</strong><small>INMOBILIARIA</small></span></a><div className="admin-header-actions"><button className="admin-header-icon-button admin-theme-toggle" type="button" aria-label={theme === "dark" ? "Activar modo claro" : "Activar modo oscuro"} aria-pressed={theme === "dark"} title={theme === "dark" ? "Activar modo claro" : "Activar modo oscuro"} onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}>{theme === "dark" ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}</button>{roleLabel && <span className="admin-header-user"><strong>{roleLabel}</strong></span>}{showNotifications && <div className="admin-notification-wrap"><button className={`admin-notification-button ${notifications.length ? "has-notifications" : ""}`} type="button" aria-label={notifications.length ? `${notifications.length} alertas de revisión` : "Sin alertas de revisión"} aria-expanded={open} onClick={() => setOpen(!open)}><Bell size={19}/><span>{notifications.length}</span></button>{open && <div className="admin-notification-menu"><strong><Bell size={16}/> {notifications.length ? `Revisiones pendientes (${notifications.length})` : "Sin alertas"}</strong>{notifications.length ? <><p>Estos avisos publicados llevan 90 días o más y conviene revisar su vigencia.</p><ul>{notifications.slice(0, 6).map((item) => <li key={item}>{item}</li>)}</ul>{notifications.length > 6 && <small>Y {notifications.length - 6} más…</small>}</> : <p>Por ahora no hay propiedades que requieran revisión por antigüedad.</p>}<button type="button" onClick={() => { setOpen(false); onNotificationClick?.(); }}>{notifications.length ? "Ver operaciones" : "Ir a operaciones"}</button></div>}</div>}{onSignOut && <button className="admin-header-signout" type="button" onClick={onSignOut}><LogOut size={17}/> <span>Salir</span></button>}</div></header>;
 }
 const auditFieldLabels: Record<string, string> = {
   title: "Título", name: "Nombre", full_name: "Nombre", author_name: "Autor", email: "Correo", phone: "Teléfono",
