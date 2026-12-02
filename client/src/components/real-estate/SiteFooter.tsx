@@ -14,13 +14,6 @@ export default function SiteFooter() {
           <Mail size={15} aria-hidden="true" />
           <span>Gmail: {BUSINESS_EMAIL}</span>
         </a>
-        <nav className="footer-section-links" aria-label="Apartados públicos">
-          <a href="/?seccion=propiedades">Propiedades</a>
-          <a href="/?seccion=confianza">Cómo trabajamos</a>
-          <a href="/?seccion=preguntas">Preguntas</a>
-          <a href="/?seccion=resenas">Reseñas</a>
-          <a href="/?seccion=contacto">Contacto</a>
-        </nav>
         <span className="footer-copyright" data-text="© 2026 RIVIERA">© 2026 RIVIERA</span>
       </div>
     </footer>
