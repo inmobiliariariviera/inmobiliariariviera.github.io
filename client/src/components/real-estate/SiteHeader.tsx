@@ -150,10 +150,35 @@ export default function SiteHeader() {
       );
     };
     return (
-      <div className={`header-operation-menu ${expanded ? "is-open" : ""}`} key={operation} onMouseEnter={() => setOpenCategoryOperation(operation)} onMouseLeave={() => setOpenCategoryOperation((current) => current === operation ? null : current)}>
-        <Link href={`/?operacion=${operation}`} onClick={(event) => goToOperation(event, operation)} onFocus={() => setOpenCategoryOperation(operation)} onMouseMove={updateGlow} aria-haspopup="menu" aria-expanded={expanded} aria-controls={menuId}>
-          <span>{label}</span><ChevronDown size={13} aria-hidden="true" />
+      <div
+        className={`header-operation-menu ${expanded ? "is-open" : ""}`}
+        key={operation}
+        onPointerEnter={(event) => { if (event.pointerType !== "touch") setOpenCategoryOperation(operation); }}
+        onPointerLeave={(event) => {
+          if (event.pointerType !== "touch" && !event.currentTarget.contains(document.activeElement)) {
+            setOpenCategoryOperation((current) => current === operation ? null : current);
+          }
+        }}
+        onBlurCapture={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setOpenCategoryOperation((current) => current === operation ? null : current);
+          }
+        }}
+      >
+        <Link href={`/?operacion=${operation}`} onClick={(event) => goToOperation(event, operation)} onMouseMove={updateGlow}>
+          <span>{label}</span>
         </Link>
+        <button
+          className="header-category-toggle"
+          type="button"
+          aria-label={`Ver tipos de propiedad para ${label.toLowerCase()}`}
+          aria-haspopup="menu"
+          aria-expanded={expanded}
+          aria-controls={menuId}
+          onClick={() => setOpenCategoryOperation((current) => current === operation ? null : operation)}
+        >
+          <ChevronDown size={13} aria-hidden="true" />
+        </button>
         <div className="header-category-submenu" id={menuId} role="menu" aria-label={`Tipos de propiedad para ${label.toLowerCase()}`}>
           <span className="header-category-subtitle">{label.toUpperCase()} · TIPO DE PROPIEDAD</span>
           {categoryOption("Todas", "Todos los tipos")}
