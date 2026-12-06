@@ -163,7 +163,7 @@ export default function Home() {
           <a className="button button-light" href={createWhatsAppUrl("Hola, quiero ofrecer mi propiedad. Me gustaría conversar sobre la venta o el alquiler.")} target="_blank" rel="noopener noreferrer">Ofrecer mi propiedad por WhatsApp <ArrowRight size={17} /></a>
         </section>
 
-        <TrustSection />
+        <TrustSection featuredProperties={properties.filter((property) => property.images.length > 0)} />
         <FAQSection />
         <ReviewsSection />
 
