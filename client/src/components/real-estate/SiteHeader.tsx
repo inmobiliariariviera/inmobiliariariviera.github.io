@@ -219,7 +219,7 @@ export default function SiteHeader() {
 
         <form id="header-search-panel" className={`header-search-popover ${searchOpen ? "is-open" : ""}`} role="search" onSubmit={submitSearch}>
           <label className="sr-only" htmlFor="header-property-search">Buscar propiedades</label>
-          <input ref={searchInputRef} id="header-property-search" type="search" value={headerSearch} onChange={(event) => setHeaderSearch(event.target.value)} placeholder="Buscar..." maxLength={120} />
+          <input ref={searchInputRef} id="header-property-search" type="text" inputMode="search" value={headerSearch} onChange={(event) => setHeaderSearch(event.target.value)} placeholder="Buscar..." maxLength={120} />
           <button type="submit" className="header-search-submit" aria-label="Buscar en propiedades"><Search size={17} aria-hidden="true" /></button>
         </form>
       </div>
