@@ -82,6 +82,21 @@ export default function SiteHeader() {
     setOpenCategoryOperation(null);
   };
 
+  const goHome = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    closeMenus();
+    const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
+    if (pathname !== "/" || window.location.search) {
+      window.location.assign("/");
+      return;
+    }
+    const hashRoute = window.location.hash.replace(/^#/, "");
+    if (hashRoute && hashRoute !== "/") navigate("/");
+    window.requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+  };
+
   const goToOperation = (event: MouseEvent<HTMLAnchorElement>, operation: "venta" | "alquiler") => {
     event.preventDefault();
     closeMenus();
@@ -191,7 +206,7 @@ export default function SiteHeader() {
   return (
     <header className={`site-header ${isScrolled ? "is-scrolled" : ""} ${searchOpen ? "search-open" : ""}`}>
       <div className="header-inner">
-        <Link href="/" className="brand-lockup" aria-label="RIVIERA Inmobiliaria — inicio" onClick={closeMenus}>
+        <Link href="/" className="brand-lockup" aria-label="RIVIERA Inmobiliaria — inicio" onClick={goHome}>
           <span className="brand-mark"><img src={`${import.meta.env.BASE_URL}riviera-brand-mark.png`} alt="Isotipo de montaña de RIVIERA" /></span>
           <span className="brand-text"><strong>RIVIERA</strong><small>INMOBILIARIA</small></span>
         </Link>
