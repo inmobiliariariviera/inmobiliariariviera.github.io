@@ -2980,3 +2980,40 @@ html[data-theme="dark"] .site-header.search-open .header-search-submit { color: 
   html[data-theme="dark"] .site-header.search-open .header-search-popover { border-bottom-color: #53617a; }
   html[data-theme="dark"] .site-header.search-open .header-search-submit { color: #dce4ff; }
 }
+
+
+/* Ajuste fino solicitado: enlaces legibles y centrados entre la marca y la búsqueda. */
+@media (min-width: 851px) {
+  .site-header .header-inner { gap: clamp(4px, .65vw, 8px); }
+  .site-header .header-nav,
+  .site-header .header-nav > a,
+  .site-header .header-operation-menu > a {
+    font-size: clamp(13px, calc(5px + .7vw), 14px);
+  }
+  .site-header .header-nav {
+    justify-content: center;
+    gap: clamp(2px, .45vw, 7px);
+    letter-spacing: .015em;
+  }
+  .site-header .header-nav > a,
+  .site-header .header-operation-menu > a { letter-spacing: .015em; }
+  .site-header.search-open .header-inner { gap: clamp(3px, .5vw, 7px); }
+  .site-header.search-open .header-nav {
+    justify-content: center;
+    gap: clamp(5px, .6vw, 9px);
+  }
+  .site-header.search-open .header-nav > a,
+  .site-header.search-open .header-operation-menu > a {
+    font-size: clamp(12.5px, calc(9.52px + .35vw), 14px);
+    letter-spacing: .015em;
+  }
+}
+@media (min-width: 851px) and (max-width: 1000px) {
+  .site-header .header-nav { gap: 2px; }
+  .site-header.search-open .header-inner { gap: 3px; }
+  .site-header.search-open .header-nav { gap: 1px; }
+  .site-header.search-open .header-nav > a,
+  .site-header.search-open .header-operation-menu > a { letter-spacing: 0; }
+}
+.site-header .header-search-toggle[aria-expanded="true"],
+.site-header .header-search-toggle[aria-expanded="true"]:hover { transform: none; }
