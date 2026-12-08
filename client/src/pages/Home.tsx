@@ -168,7 +168,7 @@ export default function Home() {
         <ReviewsSection />
 
         <section id="contacto" className="contact-section" aria-labelledby="contacto-heading" data-scroll-reveal>
-          <div className="contact-copy"><span className="eyebrow">CONTACTO</span><h2 id="contacto-heading">Estamos para ayudarte.</h2><p>Consultanos por una propiedad o escribinos para conversar sobre la tuya.</p></div>
+          <div className="contact-copy"><span className="eyebrow">CONTACTO</span><h2 id="contacto-heading">Hablemos de tu próxima decisión.</h2><p>Elegí el canal que te resulte más cómodo y te respondemos.</p></div>
           <div className="contact-actions">
             <a className="contact-action contact-action-whatsapp" href={createWhatsAppUrl("Hola, quiero hacer una consulta inmobiliaria.")} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={19} /><span><strong>WhatsApp</strong><small>{BUSINESS_PHONE_DISPLAY}</small></span><ArrowRight size={16} /></a>
             <a className="contact-action contact-action-instagram" href={INSTAGRAM_PROFILE_URL} target="_blank" rel="noopener noreferrer"><Instagram size={19} /><span><strong>Instagram</strong><small>@inmobiliaria.riviera</small></span><ArrowRight size={16} /></a>

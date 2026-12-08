@@ -86,9 +86,9 @@ export default function LeadInquiryForm({ propertyId, propertyTitle }: { propert
       <div className="lead-inquiry-heading">
         <span className="lead-inquiry-icon"><MessageSquareText size={21} /></span>
         <div>
-          <span className="lead-inquiry-kicker">CONSULTA SIN COMPROMISO</span>
-          <h2 id="lead-inquiry-title">{propertyId ? "¿Te gustaría saber más?" : "¿En qué podemos ayudarte?"}</h2>
-          <p>{propertyId ? "Preguntanos lo que quieras. Podemos ampliar la información o ayudarte a coordinar una visita." : "Contanos qué estás buscando y nuestro equipo podrá orientarte."}</p>
+          <span className="lead-inquiry-kicker">CONSULTA</span>
+          <h2 id="lead-inquiry-title">{propertyId ? "¿Querés saber más?" : "¿Buscás una propiedad?"}</h2>
+          <p>{propertyId ? "Escribinos y te respondemos." : "Contanos qué necesitás."}</p>
         </div>
       </div>
 
