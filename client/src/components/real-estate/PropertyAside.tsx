@@ -1,7 +1,7 @@
 import { Copy, MessageSquareText, Phone, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import type { Property } from "@/data/properties";
-import { formatPrice, pricePerUnit } from "@/data/properties";
+import { formatPrice } from "@/data/properties";
 import { BUSINESS_PHONE_DISPLAY, BUSINESS_PHONE_TEL, createWhatsAppUrl } from "@/lib/contact";
 import { propertyPublicUrl, propertyShareText } from "@/lib/propertyMeta";
 import WhatsAppIcon from "./WhatsAppIcon";
@@ -39,13 +39,7 @@ export default function PropertyAside({ property }: { property: Property }) {
   return (
     <aside className="property-aside">
       <section className="price-card">
-        <div className="price-card-top">
-          <span className="eyebrow">{isRental ? "Precio de alquiler" : "Precio de venta"}</span>
-          <div className="price-per-unit">
-            <small>{isRental ? `${property.currency} / mes` : `${property.currency} / ${property.surfaceUnit}`}</small>
-            <strong>{isRental ? formatPrice(property.price, property.currency) : formatPrice(pricePerUnit(property), property.currency)}</strong>
-          </div>
-        </div>
+        <div className="price-card-top"><span className="eyebrow">Precio {isRental ? "de alquiler" : "de venta"}</span></div>
         <p className="price-total">{formatPrice(property.price, property.currency)}{isRental && <span style={{ fontSize: 12, fontWeight: 500, letterSpacing: 0 }}> / mes</span>}</p>
         <div className="price-badges">
           <span>{property.operation}</span>

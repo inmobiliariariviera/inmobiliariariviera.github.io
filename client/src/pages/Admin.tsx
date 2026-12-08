@@ -40,7 +40,7 @@ type PropertyDraft = {
 const blankProperty: PropertyDraft = {
   title: "", operation: "Venta", category: "Casa", location: "", region: "", price: "", currency: "USD",
   price_frequency: "mes", surface: "", covered_surface: "", surface_unit: "m²", bedrooms: "", bathrooms: "", rooms: "",
-  legal_status: "A confirmar", features: "", description: "", images: "", status: "draft",
+  legal_status: "", features: "", description: "", images: "", status: "draft",
 };
 const statusNames: Record<PropertyStatus, string> = {
   draft: "Borrador", published: "Publicado", sold: "Vendido", rented: "Alquilado", archived: "Archivado",
@@ -240,7 +240,7 @@ export default function Admin() {
       covered_surface: row.covered_surface == null ? "" : String(row.covered_surface),
       surface_unit: row.surface_unit, bedrooms: row.bedrooms == null ? "" : String(row.bedrooms),
       bathrooms: row.bathrooms == null ? "" : String(row.bathrooms), rooms: row.rooms == null ? "" : String(row.rooms),
-      legal_status: row.legal_status, features: (row.features ?? []).join(", "), description: row.description,
+      legal_status: row.legal_status.trim().toLowerCase() === "a confirmar" ? "" : row.legal_status, features: (row.features ?? []).join(", "), description: row.description,
       images: (row.images ?? []).map((image) => imageObjectPath(image) ?? image).join("\n"), status: row.status,
     });
     setImageFiles([]);
@@ -291,7 +291,7 @@ export default function Admin() {
         bedrooms: propertyDraft.bedrooms ? Number(propertyDraft.bedrooms) : null,
         bathrooms: propertyDraft.bathrooms ? Number(propertyDraft.bathrooms) : null,
         rooms: propertyDraft.rooms ? Number(propertyDraft.rooms) : null,
-        legal_status: propertyDraft.legal_status.trim() || "A confirmar",
+        legal_status: propertyDraft.legal_status.trim(),
         features: propertyDraft.features.split(",").map((item) => item.trim()).filter(Boolean),
         description: propertyDraft.description.trim(), images, status: propertyDraft.status,
         published_at: propertyDraft.status === "published" ? new Date().toISOString() : null,

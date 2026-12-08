@@ -3017,3 +3017,62 @@ html[data-theme="dark"] .site-header.search-open .header-search-submit { color: 
 }
 .site-header .header-search-toggle[aria-expanded="true"],
 .site-header .header-search-toggle[aria-expanded="true"]:hover { transform: none; }
+
+/* La ficha mantiene el header en el flujo: el breadcrumb nunca queda oculto. */
+.property-detail-shell .site-header,
+.property-detail-shell .site-header.is-scrolled {
+  position: sticky !important;
+  top: 0;
+  z-index: 30;
+  height: 76px;
+  background: #fff;
+  border-bottom-color: #dfe5ea;
+  box-shadow: 0 4px 18px rgba(19,45,68,.08);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.property-detail-shell .detail-page { padding-top: 28px; }
+html[data-theme="dark"] .property-detail-shell .site-header,
+html[data-theme="dark"] .property-detail-shell .site-header.is-scrolled {
+  background: #121b28;
+  border-bottom-color: #33435b;
+  box-shadow: 0 4px 18px rgba(0,0,0,.28);
+}
+html[data-theme="dark"] .property-detail-shell .detail-page,
+html[data-theme="dark"] .property-detail-shell .detail-content-card,
+html[data-theme="dark"] .property-detail-shell .technical-sheet { color: #e6edf7; }
+html[data-theme="dark"] .property-detail-shell .breadcrumbs { color: #b5c1d2; }
+html[data-theme="dark"] .property-detail-shell .breadcrumbs strong,
+html[data-theme="dark"] .property-detail-shell .detail-title-row h1 { color: #f1f5fb; }
+html[data-theme="dark"] .property-detail-shell .detail-location,
+html[data-theme="dark"] .property-detail-shell .gallery-note { color: #b5c1d2; }
+html[data-theme="dark"] .property-detail-shell .technical-row { border-bottom-color: #33435b; }
+html[data-theme="dark"] .property-detail-shell .technical-row dt { color: #b5c1d2; }
+html[data-theme="dark"] .property-detail-shell .technical-row dd { color: #edf2fa; }
+
+/* Evita azul saturado de baja legibilidad en ambos espacios oscuros. */
+html[data-theme="dark"] .app-shell:not(.admin-shell) main a,
+html[data-theme="dark"] .app-shell:not(.admin-shell) .detail-content-card a { color: #c8d2ff; }
+html[data-theme="dark"] .app-shell:not(.admin-shell) main a:hover,
+html[data-theme="dark"] .app-shell:not(.admin-shell) .detail-content-card a:hover { color: #f0f3ff; }
+html[data-theme="dark"] .admin-shell .admin-nav-item,
+html[data-theme="dark"] .admin-shell .admin-text-button,
+html[data-theme="dark"] .admin-shell .admin-property-cell small,
+html[data-theme="dark"] .admin-shell .admin-subline,
+html[data-theme="dark"] .admin-shell .admin-message,
+html[data-theme="dark"] .admin-shell .admin-contact-details { color: #b9c5d8; }
+html[data-theme="dark"] .admin-shell .admin-nav-item.active,
+html[data-theme="dark"] .admin-shell .admin-nav-item:hover,
+html[data-theme="dark"] .admin-shell .admin-text-button:hover { color: #eef3ff; }
+html[data-theme="dark"] .admin-shell .admin-table th { color: #c7d1df; }
+html[data-theme="dark"] .admin-shell .admin-table td { color: #e3eaf4; border-bottom-color: #33435b; }
+html[data-theme="dark"] .admin-shell .admin-table td a,
+html[data-theme="dark"] .admin-shell .admin-row-actions a { color: #c8d2ff; }
+html[data-theme="dark"] .admin-shell .admin-table td a:hover,
+html[data-theme="dark"] .admin-shell .admin-row-actions a:hover { color: #fff; }
+
+@media (max-width: 600px) {
+  .property-detail-shell .site-header,
+  .property-detail-shell .site-header.is-scrolled { height: 68px; }
+  .property-detail-shell .detail-page { padding-top: 22px; }
+}
