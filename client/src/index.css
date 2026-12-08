@@ -3134,3 +3134,8 @@ html[data-theme="dark"] .app-shell:not(.admin-shell) .property-card:hover { bord
   .app-shell:not(.admin-shell) .reviews-section,
   .app-shell:not(.admin-shell) .contact-section { padding-top: 64px; padding-bottom: 64px; }
 }
+
+/* El header público de escritorio es superpuesto al hero: reservamos su altura y aire adicional. */
+@media (min-width: 601px) {
+  .app-shell:not(.admin-shell) .home-hero { padding-top: 154px; }
+}
