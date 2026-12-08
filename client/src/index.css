@@ -2426,7 +2426,7 @@ html[data-theme="dark"] .skeleton-copy span { background: linear-gradient(105deg
   .header-nav > a:hover::after, .header-nav > a:focus-visible::after, .header-operation-menu > a:hover::after, .header-operation-menu > a:focus-visible::after { transform: scaleX(1); }
   .header-operation-menu > a { gap: 5px; }
   .header-operation-menu > a svg { width: 11px; height: 11px; }
-  .header-category-submenu { top: calc(100% + 14px); left: 50%; transform: translateX(-50%); text-transform: none; letter-spacing: normal; }
+  .header-category-submenu { top: 100%; left: 0; transform: none; text-transform: none; letter-spacing: normal; }
   .header-tools { margin-left: auto; }
   .header-theme-toggle, .header-search-toggle { width: 36px; height: 36px; }
 }
@@ -3411,4 +3411,509 @@ html[data-theme="dark"] .app-shell:not(.admin-shell) main::before { opacity: .72
   .app-shell:not(.admin-shell) .sell-banner,
   .app-shell:not(.admin-shell) .contact-section { animation-duration: 10s; }
   .app-shell:not(.admin-shell) .property-card { animation-duration: 11s; }
+}
+
+
+/* Ajustes de marca y rendimiento: el brillo de montaña respira sin filtros costosos. */
+@keyframes premium-logo-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1px); }
+}
+@keyframes riviera-logo-aura {
+  0%, 100% { opacity: .28; }
+  50% { opacity: .62; }
+}
+@keyframes riviera-ambient-drift {
+  0%, 100% { opacity: .42; }
+  50% { opacity: .68; }
+}
+@keyframes social-logo-breathe {
+  0%, 100% { transform: scale(1); opacity: .92; }
+  50% { transform: scale(1.07); opacity: 1; }
+}
+.brand-mark::before,
+.footer-logo-mark::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: -5px;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(127,151,235,.34) 0%, rgba(242,201,76,.16) 43%, transparent 76%);
+  opacity: .42;
+  animation: riviera-logo-aura 4.8s ease-in-out infinite;
+}
+.brand-mark > img,
+.footer-logo-mark > img { position: relative; z-index: 1; }
+html[data-theme="dark"] .brand-mark::before,
+html[data-theme="dark"] .footer-logo-mark::before { background: radial-gradient(ellipse at center, rgba(161,178,255,.48) 0%, rgba(242,201,76,.2) 43%, transparent 76%); }
+
+/* El header de las fichas conserva posición y geometría al subir y bajar. */
+.app-shell.property-detail-shell .site-header { animation: none; transform: none; }
+.app-shell.property-detail-shell .site-header::after { display: none; }
+@media (min-width: 601px) {
+  .app-shell.property-detail-shell:not(.admin-shell) .site-header,
+  .app-shell.property-detail-shell:not(.admin-shell) .site-header.is-scrolled {
+    position: sticky;
+    top: 0;
+    left: auto;
+    width: 100%;
+    height: 76px;
+    background: rgba(15,28,43,.96);
+    border-bottom-color: rgba(255,255,255,.16);
+    box-shadow: 0 8px 28px rgba(7,18,29,.2);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+}
+html[data-theme="dark"] .app-shell.property-detail-shell:not(.admin-shell) .site-header,
+html[data-theme="dark"] .app-shell.property-detail-shell:not(.admin-shell) .site-header.is-scrolled { background: rgba(13,17,24,.97); }
+
+/* Redes: tarjetas completas, con el color de cada canal concentrado en el icono. */
+.app-shell:not(.admin-shell) .contact-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-content: start;
+}
+.app-shell:not(.admin-shell) .contact-action {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 76px;
+  padding: 12px 14px;
+  overflow: visible;
+  border: 1px solid #e0e6ef;
+  border-radius: 15px;
+  background: #fff;
+  color: #1b2d4b;
+  box-shadow: 0 6px 18px rgba(26,43,73,.055);
+  text-decoration: none;
+}
+.app-shell:not(.admin-shell) .contact-action > svg:first-child {
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  border-radius: 12px;
+  flex: 0 0 40px;
+}
+.app-shell:not(.admin-shell) .contact-action > span { min-width: 0; display: grid; gap: 4px; }
+.app-shell:not(.admin-shell) .contact-action strong { color: #1b2d4b; font-size: 13px; font-weight: 800; line-height: 1.2; }
+.app-shell:not(.admin-shell) .contact-action small { color: #63718a; font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
+.app-shell:not(.admin-shell) .contact-action > svg:last-child { width: 17px; height: 17px; color: #8a96aa; transition: transform .2s ease, color .2s ease; }
+.app-shell:not(.admin-shell) .contact-action-whatsapp { border-color: #cdebd8; background: #f3fbf6; color: #14532d; }
+.app-shell:not(.admin-shell) .contact-action-whatsapp > svg:first-child { color: #128c4a; background: #d9f7e4; }
+.app-shell:not(.admin-shell) .contact-action-instagram { border-color: #f1d4e3; background: #fff7fb; }
+.app-shell:not(.admin-shell) .contact-action-instagram > svg:first-child { color: #c13584; background: #fce3f0; }
+.app-shell:not(.admin-shell) .contact-action-youtube { border-color: #f3d4d7; background: #fff7f7; }
+.app-shell:not(.admin-shell) .contact-action-youtube > svg:first-child { color: #d61f32; background: #ffe2e4; }
+.app-shell:not(.admin-shell) .contact-action-facebook { border-color: #d4e2f7; background: #f6f9ff; }
+.app-shell:not(.admin-shell) .contact-action-facebook > svg:first-child { color: #1877f2; background: #e1edff; }
+.app-shell:not(.admin-shell) .contact-action:hover,
+.app-shell:not(.admin-shell) .contact-action:focus-visible {
+  color: #1b2d4b;
+  border-color: #b9c7e7;
+  background: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 25px rgba(29,44,131,.12);
+}
+.app-shell:not(.admin-shell) .contact-action:hover strong,
+.app-shell:not(.admin-shell) .contact-action:focus-visible strong { color: #1b2d4b; }
+.app-shell:not(.admin-shell) .contact-action:hover small,
+.app-shell:not(.admin-shell) .contact-action:focus-visible small { color: #63718a; }
+.app-shell:not(.admin-shell) .contact-action:hover > svg:last-child,
+.app-shell:not(.admin-shell) .contact-action:focus-visible > svg:last-child { color: #1d2c83; transform: translateX(2px); }
+html[data-theme="dark"] .app-shell:not(.admin-shell) .contact-action {
+  border-color: #354154;
+  background: #161e2a;
+  color: #e8edf6;
+  box-shadow: 0 8px 20px rgba(0,0,0,.16);
+}
+html[data-theme="dark"] .app-shell:not(.admin-shell) .contact-action strong { color: #edf2fa; }
+html[data-theme="dark"] .app-shell:not(.admin-shell) .contact-action small { color: #aab6c9; }
+html[data-theme="dark"] .app-shell:not(.admin-shell) .contact-action-whatsapp > svg:first-child { color: #47d878; background: rgba(37,211,102,.16); }
+html[data-theme="dark"] .app-shell:not(.admin-shell) .contact-action-instagram > svg:first-child { color: #f08ac0; background: rgba(193,53,132,.18); }
+html[data-theme="dark"] .app-shell:not(.admin-shell) .contact-action-youtube > svg:first-child { color: #ff7583; background: rgba(255,0,51,.16); }
+html[data-theme="dark"] .app-shell:not(.admin-shell) .contact-action-facebook > svg:first-child { color: #83b4ff; background: rgba(24,119,242,.18); }
+html[data-theme="dark"] .app-shell:not(.admin-shell) .contact-action:hover,
+html[data-theme="dark"] .app-shell:not(.admin-shell) .contact-action:focus-visible { border-color: #596da9; background: #1c2737; color: #f1f4fa; }
+html[data-theme="dark"] .app-shell:not(.admin-shell) .contact-action:hover strong,
+html[data-theme="dark"] .app-shell:not(.admin-shell) .contact-action:focus-visible strong { color: #f1f4fa; }
+html[data-theme="dark"] .app-shell:not(.admin-shell) .contact-action:hover small,
+html[data-theme="dark"] .app-shell:not(.admin-shell) .contact-action:focus-visible small { color: #b8c3d5; }
+@media (max-width: 760px) {
+  .app-shell:not(.admin-shell) .contact-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .app-shell:not(.admin-shell) .contact-actions { grid-template-columns: minmax(0, 1fr); }
+  .app-shell:not(.admin-shell) .contact-action { min-height: 68px; }
+}
+
+/* La barra de consulta queda realmente flotante y se adapta al tema del dispositivo. */
+@media (max-width: 760px) {
+  .property-mobile-cta {
+    right: 12px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: 12px;
+    border: 1px solid rgba(217,225,237,.94);
+    border-radius: 18px;
+    padding: 9px max(12px, env(safe-area-inset-right)) 9px max(12px, env(safe-area-inset-left));
+    box-shadow: 0 12px 30px rgba(17,35,61,.17);
+  }
+  .app-shell:has(.property-mobile-cta) .site-footer { padding-bottom: 104px; }
+}
+html[data-theme="dark"] .property-mobile-cta {
+  border-color: #354154;
+  background: rgba(17,24,35,.96);
+  box-shadow: 0 12px 32px rgba(0,0,0,.4);
+}
+
+/* Las animaciones continuas se pausan brevemente durante el cambio de paleta. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+  animation-play-state: paused !important;
+}
+.app-shell:not(.admin-shell) .contact-section,
+.app-shell:not(.admin-shell) .property-card,
+.app-shell:not(.admin-shell) .button-primary,
+.app-shell:not(.admin-shell) .lead-submit-button,
+.app-shell:not(.admin-shell) .button-whatsapp,
+.app-shell:not(.admin-shell) .contact-action-whatsapp { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .brand-mark::before,
+  .footer-logo-mark::before,
+  .site-header::after,
+  .app-shell:not(.admin-shell) main::before,
+  .app-shell:not(.admin-shell) .button::after,
+  .app-shell:not(.admin-shell) .search-submit::after,
+  .contact-action-instagram > svg:first-child,
+  .contact-action-facebook > svg:first-child,
+  .contact-action-youtube > svg:first-child { animation: none !important; }
+  .app-shell:not(.admin-shell) .property-card,
+  .app-shell:not(.admin-shell) .contact-section { transform: none !important; }
+}
+
+/* La portada ya no superpone el hero al header: el título empieza con aire y el fondo
+   decorativo queda por debajo de una barra sólida, tanto al inicio como al hacer scroll. */
+@media (min-width: 601px) {
+  .app-shell:not(.admin-shell):has(.home-hero) > .site-header,
+  .app-shell:not(.admin-shell):has(.home-hero) > .site-header.is-scrolled {
+    position: sticky;
+    top: 0;
+    left: auto;
+    width: 100%;
+    height: 76px;
+    background: #f8faff;
+    border-bottom-color: rgba(29,44,131,.12);
+    box-shadow: 0 5px 20px rgba(29,44,131,.06);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .app-shell:not(.admin-shell):has(.home-hero) .home-hero {
+    padding-top: clamp(42px, 5vw, 72px);
+  }
+}
+html[data-theme="dark"] .app-shell:not(.admin-shell):has(.home-hero) > .site-header,
+html[data-theme="dark"] .app-shell:not(.admin-shell):has(.home-hero) > .site-header.is-scrolled {
+  background: #0d141e;
+  border-bottom-color: #283446;
+  box-shadow: 0 5px 20px rgba(0,0,0,.22);
+}
+
+
+/* Movimiento con variedad: entradas únicas, microinteracciones y una sola capa ambiental lenta. */
+@keyframes riviera-button-shine-once {
+  0% { transform: translateX(-145%) skewX(-18deg); opacity: 0; }
+  24% { opacity: .72; }
+  100% { transform: translateX(520%) skewX(-18deg); opacity: 0; }
+}
+@keyframes riviera-rating-star-arrive {
+  0% { opacity: .3; transform: scale(.62) rotate(-14deg); }
+  72% { opacity: 1; transform: scale(1.16) rotate(4deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+html.has-scroll-reveal .app-shell:not(.admin-shell) .home-hero[data-scroll-reveal] {
+  transform: translateY(16px) scale(.992);
+  transition-duration: .76s;
+}
+html.has-scroll-reveal .app-shell:not(.admin-shell) .search-panel[data-scroll-reveal] {
+  transform: translateY(11px) scale(.988);
+  transition-duration: .58s;
+}
+html.has-scroll-reveal .app-shell:not(.admin-shell) .listing-section[data-scroll-reveal] {
+  transform: translateX(-16px);
+  transition-duration: .68s;
+}
+html.has-scroll-reveal .app-shell:not(.admin-shell) .sell-banner[data-scroll-reveal] {
+  transform: translateY(17px) scale(.985);
+  transition-duration: .72s;
+}
+html.has-scroll-reveal .app-shell:not(.admin-shell) .trust-section[data-scroll-reveal] {
+  transform: translateX(15px);
+  transition-duration: .66s;
+}
+html.has-scroll-reveal .app-shell:not(.admin-shell) .faq-section[data-scroll-reveal] {
+  transform: translateY(13px) scale(.994);
+  transition-duration: .62s;
+}
+html.has-scroll-reveal .app-shell:not(.admin-shell) .reviews-section[data-scroll-reveal] {
+  transform: translateY(10px) scale(.985);
+  transition-duration: .64s;
+}
+html.has-scroll-reveal .app-shell:not(.admin-shell) .contact-section[data-scroll-reveal] {
+  transform: translateX(-15px);
+  transition-duration: .7s;
+}
+html.has-scroll-reveal .app-shell:not(.admin-shell) .site-footer[data-scroll-reveal] {
+  transform: translateY(12px);
+  transition-duration: .58s;
+}
+html.has-scroll-reveal .app-shell:not(.admin-shell) [data-scroll-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+/* Los acentos dejan de barrer y pulsar en bucle: reaccionan al foco o al puntero. */
+.app-shell:not(.admin-shell) .site-header::after { animation: none; }
+.app-shell:not(.admin-shell) .hero-visual,
+.app-shell:not(.admin-shell) .sell-banner { animation: none; }
+.app-shell:not(.admin-shell) .button::after,
+.app-shell:not(.admin-shell) .search-submit::after {
+  animation: none;
+  opacity: 0;
+  transform: translateX(-145%) skewX(-18deg);
+}
+.app-shell:not(.admin-shell) .hero-art-sun,
+.app-shell:not(.admin-shell) .hero-art-ridge-back,
+.app-shell:not(.admin-shell) .hero-art-ridge-front { transition: transform .7s cubic-bezier(.2,.7,.3,1); }
+.app-shell:not(.admin-shell) .sell-banner { transition: transform .32s cubic-bezier(.2,.7,.3,1), box-shadow .32s ease; }
+.app-shell:not(.admin-shell) .trust-principle { transition: transform .28s cubic-bezier(.2,.7,.3,1), box-shadow .28s ease, border-color .28s ease; }
+.app-shell:not(.admin-shell) .trust-icon svg { transition: transform .28s cubic-bezier(.2,.7,.3,1); }
+.app-shell:not(.admin-shell) .faq-section .section-heading-row > svg { animation: none; transition: transform .28s ease, color .28s ease; }
+.app-shell:not(.admin-shell) .contact-action > svg:first-child { animation: none; transition: transform .28s cubic-bezier(.2,.7,.3,1), color .22s ease, background-color .22s ease; }
+.app-shell:not(.admin-shell) .google-rating-preview { transition: transform .28s cubic-bezier(.2,.7,.3,1), box-shadow .28s ease, border-color .28s ease; }
+@media (hover: hover) {
+  .app-shell:not(.admin-shell) .button:hover::after,
+  .app-shell:not(.admin-shell) .button:focus-visible::after,
+  .app-shell:not(.admin-shell) .search-submit:hover::after,
+  .app-shell:not(.admin-shell) .search-submit:focus-visible::after {
+    animation: riviera-button-shine-once .82s cubic-bezier(.2,.7,.3,1) 1;
+  }
+  .app-shell:not(.admin-shell) .hero-visual:hover .hero-art-sun { transform: translateY(-5px) scale(1.06); }
+  .app-shell:not(.admin-shell) .hero-visual:hover .hero-art-ridge-back { transform: translateX(-1.5%); }
+  .app-shell:not(.admin-shell) .hero-visual:hover .hero-art-ridge-front { transform: translateX(1.5%); }
+  .app-shell:not(.admin-shell) .sell-banner:hover { transform: translateY(-3px); box-shadow: 0 29px 62px rgba(20,45,83,.22); }
+  .app-shell:not(.admin-shell) .trust-principle:hover { box-shadow: 0 12px 28px rgba(31,55,91,.1); }
+  .app-shell:not(.admin-shell) .trust-principle:nth-child(odd):hover { transform: translateY(-4px); }
+  .app-shell:not(.admin-shell) .trust-principle:nth-child(even):hover { transform: translateY(-2px); }
+  .app-shell:not(.admin-shell) .trust-principle:nth-child(odd):hover .trust-icon svg { transform: rotate(-8deg); }
+  .app-shell:not(.admin-shell) .trust-principle:nth-child(even):hover .trust-icon svg { transform: translateY(-3px) scale(1.08); }
+  .app-shell:not(.admin-shell) .faq-section:hover .section-heading-row > svg { transform: rotate(-7deg) translateY(-2px); }
+  .app-shell:not(.admin-shell) .contact-action-whatsapp:hover > svg:first-child { transform: translateY(-2px) rotate(7deg); }
+  .app-shell:not(.admin-shell) .contact-action-instagram:hover > svg:first-child { transform: rotate(-8deg) scale(1.08); }
+  .app-shell:not(.admin-shell) .contact-action-youtube:hover > svg:first-child { transform: translateY(-3px) scale(1.08); }
+  .app-shell:not(.admin-shell) .contact-action-facebook:hover > svg:first-child { transform: scale(1.12); }
+  .app-shell:not(.admin-shell) .google-rating-preview:hover { transform: translateY(-2px); box-shadow: 0 13px 28px rgba(31,55,91,.11); }
+}
+.app-shell:not(.admin-shell) .property-card:active,
+.app-shell:not(.admin-shell) .contact-action:active { transform: scale(.99); }
+html[data-theme="dark"] .app-shell:not(.admin-shell) .trust-principle:hover { box-shadow: 0 14px 30px rgba(0,0,0,.28); }
+html[data-theme="dark"] .app-shell:not(.admin-shell) .sell-banner:hover { box-shadow: 0 28px 60px rgba(0,0,0,.32); }
+
+/* Vista previa ilustrativa de Google Maps: visible y legible en ambos temas. */
+.google-rating-preview {
+  width: fit-content;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 18px;
+  padding: 12px 15px;
+  border: 1px solid #e0e6ef;
+  border-radius: 15px;
+  background: rgba(255,255,255,.86);
+  box-shadow: 0 8px 22px rgba(25,43,94,.055);
+}
+.google-rating-score { display: grid; justify-items: start; gap: 3px; }
+.google-rating-score > strong { color: #1d2c83; font-size: 25px; font-weight: 800; line-height: 1; }
+.google-rating-stars { display: flex; gap: 1px; color: #f2b900; }
+.google-rating-stars > svg { transform-origin: center; }
+.google-rating-meta { min-width: 0; display: grid; gap: 3px; padding-left: 13px; border-left: 1px solid #dfe5ef; }
+.google-rating-meta > strong { color: #263654; font-size: 12px; line-height: 1.25; }
+.google-rating-meta > small { color: #69778c; font-size: 10px; line-height: 1.35; }
+.reviews-section.is-revealed .google-rating-star { animation: riviera-rating-star-arrive .46s cubic-bezier(.16,1,.3,1) both; }
+.google-rating-stars > svg:nth-child(2) { animation-delay: 55ms; }
+.google-rating-stars > svg:nth-child(3) { animation-delay: 110ms; }
+.google-rating-stars > svg:nth-child(4) { animation-delay: 165ms; }
+.google-rating-stars > svg:nth-child(5) { animation-delay: 220ms; }
+html[data-theme="dark"] .google-rating-preview { border-color: #354154; background: #121a25; box-shadow: 0 9px 24px rgba(0,0,0,.2); }
+html[data-theme="dark"] .google-rating-score > strong { color: #d6ddff; }
+html[data-theme="dark"] .google-rating-meta { border-left-color: #354154; }
+html[data-theme="dark"] .google-rating-meta > strong { color: #e8edf6; }
+html[data-theme="dark"] .google-rating-meta > small { color: #aab6c9; }
+@media (max-width: 520px) {
+  .google-rating-preview { width: 100%; padding: 11px 12px; gap: 10px; }
+  .google-rating-meta { padding-left: 10px; }
+  .google-rating-meta > small { overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell:not(.admin-shell) .site-header::after,
+  .app-shell:not(.admin-shell) .button::after,
+  .app-shell:not(.admin-shell) .search-submit::after,
+  .app-shell:not(.admin-shell) .hero-art-sun,
+  .app-shell:not(.admin-shell) .hero-art-ridge-back,
+  .app-shell:not(.admin-shell) .hero-art-ridge-front,
+  .app-shell:not(.admin-shell) .trust-icon svg,
+  .app-shell:not(.admin-shell) .faq-section .section-heading-row > svg,
+  .reviews-section .google-rating-star { animation: none !important; transition: none !important; }
+}
+
+/* El override tardío del layout público no debe convertir en bloque las filas del menú móvil. */
+@media (max-width: 600px) {
+  .app-shell:not(.admin-shell) .site-header .header-operation-menu,
+  .app-shell:not(.admin-shell) .site-header.search-open .header-operation-menu {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 38px;
+    align-items: stretch;
+    width: 100%;
+    gap: 0;
+  }
+  .app-shell:not(.admin-shell) .site-header .header-operation-menu > a { grid-column: 1; width: 100%; justify-content: flex-start; }
+  .app-shell:not(.admin-shell) .site-header .header-category-toggle {
+    grid-column: 2;
+    display: inline-grid;
+    place-items: center;
+    width: 38px;
+    height: 41px;
+    min-height: 41px;
+    margin: 0;
+    padding: 0;
+    border-radius: 9px;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+  }
+  .app-shell:not(.admin-shell) .site-header .header-category-toggle svg { transition: transform .22s cubic-bezier(.2,.7,.3,1); }
+  .app-shell:not(.admin-shell) .site-header .header-category-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .app-shell:not(.admin-shell) .site-header .header-category-submenu {
+    position: static;
+    inset: auto;
+    grid-column: 1 / -1;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    margin: 2px 4px 8px;
+    padding: 7px;
+    border-radius: 11px;
+    box-shadow: 0 6px 16px rgba(27,45,75,.08);
+    animation: nav-menu-in .22s cubic-bezier(.2,.7,.3,1) both;
+  }
+  .app-shell:not(.admin-shell) .site-header .header-category-option { min-width: 0; min-height: 38px; padding-inline: 9px; }
+  .app-shell:not(.admin-shell) .site-header .header-category-option:active { transform: scale(.985); }
+  html[data-theme="dark"] .app-shell:not(.admin-shell) .site-header .header-category-toggle { color: #edf1fb; }
+  html[data-theme="dark"] .app-shell:not(.admin-shell) .site-header .header-category-submenu { box-shadow: 0 7px 18px rgba(0,0,0,.24); }
+}
+
+/* En teléfonos el movimiento responde al scroll y al toque; no depende de hover ni se repite en exceso. */
+@media (hover: none) and (pointer: coarse) {
+  .app-shell:not(.admin-shell) .button:active::after,
+  .app-shell:not(.admin-shell) .search-submit:active::after {
+    animation: riviera-button-shine-once .56s cubic-bezier(.2,.7,.3,1) 1;
+    opacity: .8;
+  }
+  .app-shell:not(.admin-shell) .button:active,
+  .app-shell:not(.admin-shell) .search-submit:active,
+  .app-shell:not(.admin-shell) .filter-toggle:active { transform: translateY(1px) scale(.985); }
+  .app-shell:not(.admin-shell) .property-card:active,
+  .app-shell:not(.admin-shell) .contact-action:active { transform: scale(.985); }
+  .app-shell:not(.admin-shell) .contact-action:active > svg:first-child { transform: scale(1.06); }
+  .app-shell:not(.admin-shell) .trust-principle:active { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(31,55,91,.1); }
+  .app-shell:not(.admin-shell) .sell-banner:active { transform: scale(.995); }
+  .app-shell:not(.admin-shell) .hero-visual:active .hero-art-sun { transform: translateY(-3px) scale(1.04); }
+  .app-shell:not(.admin-shell) .hero-visual:active .hero-art-ridge-back { transform: translateX(-1%); }
+  .app-shell:not(.admin-shell) .hero-visual:active .hero-art-ridge-front { transform: translateX(1%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-mark::before,
+  .footer-logo-mark::before,
+  .app-shell:not(.admin-shell) main::before,
+  .app-shell:not(.admin-shell) .button::after,
+  .app-shell:not(.admin-shell) .search-submit::after,
+  .reviews-section .google-rating-star { animation: none !important; }
+  .app-shell:not(.admin-shell) .site-header .header-category-toggle,
+  .app-shell:not(.admin-shell) .site-header .header-category-toggle svg,
+  .app-shell:not(.admin-shell) .site-header .header-category-submenu,
+  .app-shell:not(.admin-shell) .site-header .header-category-option,
+  .app-shell:not(.admin-shell) .contact-action > svg:first-child,
+  .app-shell:not(.admin-shell) .hero-art-sun,
+  .app-shell:not(.admin-shell) .hero-art-ridge-back,
+  .app-shell:not(.admin-shell) .hero-art-ridge-front { transition: none !important; }
+}
+
+/* La hamburguesa conserva el azul de marca, integrada al header y sin efecto flotante. */
+@media (max-width: 600px) {
+  html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .site-header .mobile-menu-toggle,
+  html[data-theme="dark"] .app-shell:not(.admin-shell) .site-header .mobile-menu-toggle {
+    border: 0;
+    border-radius: 12px;
+    box-shadow: none;
+    color: #fff;
+  }
+  html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .site-header .mobile-menu-toggle { background: #1d2c83; }
+  html[data-theme="dark"] .app-shell:not(.admin-shell) .site-header .mobile-menu-toggle { background: #2e408e; }
+  html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .site-header .mobile-menu-toggle:hover,
+  html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .site-header .mobile-menu-toggle:focus-visible,
+  html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .site-header .mobile-menu-toggle[aria-expanded="true"],
+  html[data-theme="dark"] .app-shell:not(.admin-shell) .site-header .mobile-menu-toggle:hover,
+  html[data-theme="dark"] .app-shell:not(.admin-shell) .site-header .mobile-menu-toggle:focus-visible,
+  html[data-theme="dark"] .app-shell:not(.admin-shell) .site-header .mobile-menu-toggle[aria-expanded="true"] {
+    border: 0;
+    background: #4055ad;
+    color: #fff;
+    box-shadow: none;
+  }
+  .app-shell:not(.admin-shell) .site-header .mobile-menu-toggle svg { stroke-width: 2.5; }
+}
+
+/* Los ciclos de movimiento también se repiten en móvil; las entradas de secciones siguen siendo por scroll. */
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .app-shell:not(.admin-shell) main::before { animation: riviera-ambient-drift 16s ease-in-out infinite; }
+  .brand-mark::before,
+  .footer-logo-mark::before { animation: riviera-logo-aura 4.8s ease-in-out infinite; }
+  .app-shell:not(.admin-shell) .hero-visual { animation: riviera-soft-float 10s ease-in-out infinite; }
+  .app-shell:not(.admin-shell) .property-card {
+    animation: mobile-card-rise .55s cubic-bezier(.2,.7,.3,1) calc(var(--card-index, 0) * 60ms) both,
+      riviera-soft-float 11s ease-in-out calc(550ms + var(--card-index, 0) * 350ms) infinite;
+  }
+  .app-shell:not(.admin-shell) .button-primary,
+  .app-shell:not(.admin-shell) .lead-submit-button { animation: riviera-cta-pulse 4.8s ease-in-out infinite; }
+  .app-shell:not(.admin-shell) .button-whatsapp,
+  .app-shell:not(.admin-shell) .contact-action-whatsapp { animation: riviera-whatsapp-pulse 5.4s ease-in-out infinite; }
+  .app-shell:not(.admin-shell) .button-primary::after,
+  .app-shell:not(.admin-shell) .button-whatsapp::after,
+  .app-shell:not(.admin-shell) .search-submit::after {
+    animation: riviera-button-shine 8s ease-in-out infinite;
+    opacity: .55;
+  }
+  .app-shell:not(.admin-shell) .contact-action-instagram > svg:first-child,
+  .app-shell:not(.admin-shell) .contact-action-facebook > svg:first-child,
+  .app-shell:not(.admin-shell) .contact-action-youtube > svg:first-child { animation: social-logo-breathe 6.5s ease-in-out infinite; }
+  .app-shell:not(.admin-shell) .contact-action-facebook > svg:first-child { animation-delay: .65s; }
+  .app-shell:not(.admin-shell) .contact-action-youtube > svg:first-child { animation-delay: 1.3s; }
+  .app-shell:not(.admin-shell) .faq-section .section-heading-row > svg { animation: faq-mark-breathe 6.5s ease-in-out infinite; }
+}
+
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .app-shell:not(.admin-shell) .hero-visual,
+  .app-shell:not(.admin-shell) .property-card,
+  .app-shell:not(.admin-shell) .button-primary,
+  .app-shell:not(.admin-shell) .lead-submit-button,
+  .app-shell:not(.admin-shell) .button-whatsapp,
+  .app-shell:not(.admin-shell) .contact-action-whatsapp,
+  .app-shell:not(.admin-shell) .contact-action-instagram > svg:first-child,
+  .app-shell:not(.admin-shell) .contact-action-facebook > svg:first-child,
+  .app-shell:not(.admin-shell) .contact-action-youtube > svg:first-child,
+  .app-shell:not(.admin-shell) .faq-section .section-heading-row > svg { animation: none !important; }
 }

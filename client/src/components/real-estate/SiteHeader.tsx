@@ -1,4 +1,4 @@
-import { Check, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { Check, ChevronDown, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, MouseEvent } from "react";
@@ -22,6 +22,8 @@ export default function SiteHeader() {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchToggleRef = useRef<HTMLButtonElement>(null);
   const headerNavRef = useRef<HTMLElement>(null);
+  const isScrolledRef = useRef(false);
+  const themeSwitchTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -32,10 +34,24 @@ export default function SiteHeader() {
   }, [theme]);
 
   useEffect(() => {
-    const updateScroll = () => setIsScrolled(window.scrollY > 12);
-    updateScroll();
+    let frame = 0;
+    const updateScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const nextIsScrolled = window.scrollY > 12;
+        if (nextIsScrolled === isScrolledRef.current) return;
+        isScrolledRef.current = nextIsScrolled;
+        setIsScrolled(nextIsScrolled);
+      });
+    };
+    isScrolledRef.current = window.scrollY > 12;
+    setIsScrolled(isScrolledRef.current);
     window.addEventListener("scroll", updateScroll, { passive: true });
-    return () => window.removeEventListener("scroll", updateScroll);
+    return () => {
+      window.removeEventListener("scroll", updateScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
   }, []);
 
   useEffect(() => {
@@ -80,6 +96,16 @@ export default function SiteHeader() {
     setMenuOpen(false);
     setSearchOpen(false);
     setOpenCategoryOperation(null);
+  };
+
+  const toggleTheme = () => {
+    document.documentElement.classList.add("theme-switching");
+    setTheme((current) => current === "dark" ? "light" : "dark");
+    if (themeSwitchTimerRef.current !== null) window.clearTimeout(themeSwitchTimerRef.current);
+    themeSwitchTimerRef.current = window.setTimeout(() => {
+      document.documentElement.classList.remove("theme-switching");
+      themeSwitchTimerRef.current = null;
+    }, 180);
   };
 
   const goHome = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -183,6 +209,16 @@ export default function SiteHeader() {
         <Link href={`/?operacion=${operation}`} onClick={(event) => goToOperation(event, operation)} onMouseMove={updateGlow}>
           <span>{label}</span>
         </Link>
+        <button
+          className="header-category-toggle"
+          type="button"
+          aria-label={`${expanded ? "Ocultar" : "Mostrar"} subcategorías de ${label.toLowerCase()}`}
+          aria-expanded={expanded}
+          aria-controls={menuId}
+          onClick={() => setOpenCategoryOperation((current) => current === operation ? null : operation)}
+        >
+          <ChevronDown size={16} aria-hidden="true" />
+        </button>
         <div className="header-category-submenu" id={menuId} role="menu" aria-label={`Tipos de propiedad para ${label.toLowerCase()}`}>
           <span className="header-category-subtitle">{label.toUpperCase()} · TIPO DE PROPIEDAD</span>
           {categoryOption("Todas", "Todos los tipos")}
@@ -210,7 +246,7 @@ export default function SiteHeader() {
         </nav>
 
         <div className="header-tools">
-          <button className="header-theme-toggle" type="button" aria-label={theme === "dark" ? "Activar modo claro" : "Activar modo oscuro"} aria-pressed={theme === "dark"} title={theme === "dark" ? "Activar modo claro" : "Activar modo oscuro"} onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}>
+          <button className="header-theme-toggle" type="button" aria-label={theme === "dark" ? "Activar modo claro" : "Activar modo oscuro"} aria-pressed={theme === "dark"} title={theme === "dark" ? "Activar modo claro" : "Activar modo oscuro"} onClick={toggleTheme}>
             {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
           </button>
           <button ref={searchToggleRef} className="header-search-toggle" type="button" aria-label={searchOpen ? "Cerrar búsqueda" : "Abrir búsqueda"} aria-expanded={searchOpen} aria-controls="header-search-panel" onClick={() => { setMenuOpen(false); setOpenCategoryOperation(null); setSearchOpen((open) => !open); }}>
