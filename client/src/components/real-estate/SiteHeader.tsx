@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { Check, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, MouseEvent } from "react";
@@ -183,17 +183,6 @@ export default function SiteHeader() {
         <Link href={`/?operacion=${operation}`} onClick={(event) => goToOperation(event, operation)} onMouseMove={updateGlow}>
           <span>{label}</span>
         </Link>
-        <button
-          className="header-category-toggle"
-          type="button"
-          aria-label={`Ver tipos de propiedad para ${label.toLowerCase()}`}
-          aria-haspopup="menu"
-          aria-expanded={expanded}
-          aria-controls={menuId}
-          onClick={() => setOpenCategoryOperation((current) => current === operation ? null : operation)}
-        >
-          <ChevronDown size={13} aria-hidden="true" />
-        </button>
         <div className="header-category-submenu" id={menuId} role="menu" aria-label={`Tipos de propiedad para ${label.toLowerCase()}`}>
           <span className="header-category-subtitle">{label.toUpperCase()} · TIPO DE PROPIEDAD</span>
           {categoryOption("Todas", "Todos los tipos")}
