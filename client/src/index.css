@@ -3183,3 +3183,69 @@ html[data-theme="dark"] .site-footer .footer-brand-lockup:hover .footer-brand st
   .reviews-google-only { align-items: flex-start; flex-direction: column; gap: 22px; }
   .reviews-google-button { width: 100%; }
 }
+
+/* Ajuste final del zoom: la foto queda centrada y siempre entra completa en el viewport. */
+.lightbox-image-wrap {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: center;
+  width: min(calc(100vw - 140px), 1200px);
+  height: min(calc(100dvh - 170px), 760px);
+  min-width: 0;
+  min-height: 0;
+  max-width: calc(100vw - 140px);
+  max-height: calc(100dvh - 170px);
+  overflow: hidden;
+}
+.lightbox-progressive {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.lightbox-progressive .progressive-image-element {
+  display: block;
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain;
+  object-position: center;
+}
+@media (max-width: 600px) {
+  .lightbox-image-wrap {
+    width: calc(100vw - 28px);
+    height: calc(100dvh - 190px);
+    max-width: calc(100vw - 28px);
+    max-height: calc(100dvh - 190px);
+  }
+}
+
+/* Herramientas de edición visual del inventario. */
+.admin-drag-handle { width: 24px; height: 30px; flex: 0 0 24px; display: grid; place-items: center; border: 0; background: transparent; color: #9aa7b1; cursor: grab; }
+.admin-drag-handle:active { cursor: grabbing; }
+.admin-table tbody tr[draggable="true"] { cursor: grab; }
+.admin-table tbody tr[draggable="true"]:active { opacity: .72; }
+.admin-photo-order, .admin-cover-controls { display: grid; gap: 7px; padding: 12px; border: 1px solid #e1e7eb; border-radius: 8px; background: #fff; }
+.admin-photo-order > strong, .admin-cover-controls > strong { color: #40586a; font-size: 10px; }
+.admin-photo-order > small, .admin-cover-controls > small { color: #87949d; font-size: 9px; }
+.admin-photo-order-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(100px,1fr)); gap: 8px; }
+.admin-photo-order-item { position: relative; min-width: 0; overflow: hidden; border: 2px solid transparent; border-radius: 7px; background: #eef2f4; cursor: grab; }
+.admin-photo-order-item:active { cursor: grabbing; }
+.admin-photo-order-item.is-cover { border-color: #25358a; }
+.admin-photo-order-item.is-upload { opacity: .72; }
+.admin-photo-order-item img { display: block; width: 100%; height: 68px; object-fit: cover; background: #e9edf1; }
+.admin-photo-order-item span { display: block; padding: 5px; overflow: hidden; color: #526776; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.admin-cover-controls { grid-template-columns: minmax(130px,.7fr) repeat(2,minmax(0,1fr)); align-items: end; }
+.admin-cover-controls > strong, .admin-cover-controls > small { grid-column: 1 / -1; }
+.admin-cover-controls label { display: grid; gap: 5px; color: #526776; font-size: 9px; }
+.admin-cover-controls select { min-height: 32px; padding: 6px; border: 1px solid #dfe6ea; border-radius: 6px; background: #fff; color: #374d5d; font-size: 10px; }
+.admin-cover-controls input[type="range"] { width: 100%; accent-color: #25358a; }
+@media (max-width: 650px) { .admin-cover-controls { grid-template-columns: 1fr; } .admin-cover-controls label { grid-column: 1; } }

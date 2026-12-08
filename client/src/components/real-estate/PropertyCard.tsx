@@ -9,7 +9,7 @@ export default function PropertyCard({ property }: { property: Property }) {
     <article className="property-card">
       <a href={propertyHref} className="property-card-link" aria-label={`Ver ${property.title}`}>
         <div className="property-card-image-wrap">
-          <ProgressiveImage className="property-card-image" src={property.images[0]} alt={property.demo ? `${property.category} — fotografía ilustrativa` : `Fotografía de ${property.title}`} unavailableLabel={`Foto no disponible para ${property.title}`} />
+          <ProgressiveImage className="property-card-image" src={property.images[0]} alt={property.demo ? `${property.category} — fotografía ilustrativa` : `Fotografía de ${property.title}`} style={{ objectFit: property.coverFit ?? "cover", objectPosition: property.coverPosition ?? "50% 50%" }} unavailableLabel={`Foto no disponible para ${property.title}`} />
           {!property.demo && (property.status === "sold" || property.status === "rented") && <span className={`demo-ribbon listing-status-${property.status}`}>{property.status === "sold" ? "Vendido" : "Alquilado"}</span>}
           <span className="operation-pill">{property.operation}</span>
         </div>

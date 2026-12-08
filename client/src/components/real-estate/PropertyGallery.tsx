@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import ProgressiveImage from "@/components/real-estate/ProgressiveImage";
 
-export default function PropertyGallery({ images, title }: { images: string[]; title: string }) {
+export default function PropertyGallery({ images, title, coverFit = "cover", coverPosition = "50% 50%" }: { images: string[]; title: string; coverFit?: "cover" | "contain"; coverPosition?: string }) {
   const safeImages = useMemo(() => images.map((image) => image.trim()).filter(Boolean), [images]);
   const imageKey = safeImages.join("\n");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -87,7 +87,7 @@ export default function PropertyGallery({ images, title }: { images: string[]; t
             onTouchEnd={onMainTouchEnd}
             aria-label={`Abrir galería de ${count} ${count === 1 ? "fotografía" : "fotografías"}`}
           >
-            <ProgressiveImage className="gallery-progressive" src={activeImage} alt={`${title} — fotografía ${activeIndex + 1} de ${count}`} loading="eager" fetchPriority="high" unavailableLabel={`Fotografía ${activeIndex + 1} no disponible`} />
+            <ProgressiveImage className="gallery-progressive" src={activeImage} alt={`${title} — fotografía ${activeIndex + 1} de ${count}`} style={{ objectFit: coverFit, objectPosition: coverPosition }} loading="eager" fetchPriority="high" unavailableLabel={`Fotografía ${activeIndex + 1} no disponible`} />
             <span className="gallery-expand"><Expand size={16} /> Ver fotos</span>
             <span className="gallery-count" aria-live="polite" aria-atomic="true">{activeIndex + 1} / {count}</span>
           </button>
@@ -101,7 +101,7 @@ export default function PropertyGallery({ images, title }: { images: string[]; t
               const index = thumbOffset + 1;
               const showMore = thumbOffset === visibleThumbs.length - 1 && remainingCount > 0;
               return <button className={`gallery-thumb ${index === activeIndex ? "is-active" : ""}`} type="button" key={`${image}-${index}`} onClick={(event) => openFromTrigger(event, index)} aria-label={`${showMore ? `Ver fotografía ${index + 1} y ${remainingCount} más` : `Abrir fotografía ${index + 1}`}`} aria-pressed={index === activeIndex}>
-                <ProgressiveImage className="gallery-thumb-progressive" src={image} alt="" unavailableLabel={`Fotografía ${index + 1} no disponible`} />
+                <ProgressiveImage className="gallery-thumb-progressive" src={image} alt="" style={{ objectFit: coverFit, objectPosition: coverPosition }} unavailableLabel={`Fotografía ${index + 1} no disponible`} />
                 {showMore && <span className="thumb-overlay">+{remainingCount}</span>}
               </button>;
             })}

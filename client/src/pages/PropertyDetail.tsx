@@ -108,7 +108,7 @@ export default function PropertyDetail() {
 
         <div className="detail-layout" data-scroll-reveal>
           <div className="detail-main-column">
-            <PropertyGallery images={property.images} title={property.title} />
+            <PropertyGallery images={property.images} title={property.title} coverFit={property.coverFit} coverPosition={property.coverPosition} />
             <section className="detail-content-card">
               <div className="content-card-header"><div><span className="eyebrow">DETALLES DE LA PROPIEDAD</span><h2>Una descripción clara del lugar.</h2></div><button className="text-share" type="button" onClick={share}><Share2 size={16} /> Compartir</button></div>
               <section className="description-block"><h3>Descripción</h3><p className="property-description">{property.description}</p></section>

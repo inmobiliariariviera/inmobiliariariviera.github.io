@@ -4,7 +4,7 @@ import {
   AlertTriangle, ArrowLeft, BadgeCheck, Bell, Building2, CalendarClock, Check, CheckCircle2, ExternalLink,
   ClipboardList, Clock3, DollarSign, FileClock, Home, LoaderCircle, LogOut, Mail,
   MapPin, Moon, Pencil, Phone, Plus, RefreshCw, Save, Search, ShieldCheck, Sun, Trash2, UploadCloud,
-  Star, Users, WalletCards, X,
+  Star, Users, WalletCards, X, GripVertical,
 } from "lucide-react";
 import { toast } from "sonner";
 import LeadPipeline from "@/components/real-estate/LeadPipeline";
@@ -35,12 +35,12 @@ type PropertyDraft = {
   title: string; operation: "Venta" | "Alquiler"; category: string; location: string; region: string;
   price: string; currency: "USD" | "ARS"; price_frequency: string; surface: string; covered_surface: string; surface_unit: "ha" | "m²";
   bedrooms: string; bathrooms: string; rooms: string; legal_status: string; features: string;
-  description: string; images: string; status: PropertyStatus;
+  description: string; images: string; cover_fit: "cover" | "contain"; cover_position_x: string; cover_position_y: string; status: PropertyStatus;
 };
 const blankProperty: PropertyDraft = {
   title: "", operation: "Venta", category: "Casa", location: "", region: "", price: "", currency: "USD",
   price_frequency: "mes", surface: "", covered_surface: "", surface_unit: "m²", bedrooms: "", bathrooms: "", rooms: "",
-  legal_status: "", features: "", description: "", images: "", status: "draft",
+  legal_status: "", features: "", description: "", images: "", cover_fit: "cover", cover_position_x: "50", cover_position_y: "50", status: "draft",
 };
 const statusNames: Record<PropertyStatus, string> = {
   draft: "Borrador", published: "Publicado", sold: "Vendido", rented: "Alquilado", archived: "Archivado",
@@ -95,6 +95,7 @@ export default function Admin() {
   const [propertyDraft, setPropertyDraft] = useState<PropertyDraft>(blankProperty);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [propertyDragId, setPropertyDragId] = useState<string | null>(null);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [saving, setSaving] = useState(false);
   const [leadDraft, setLeadDraft] = useState({ name: "", email: "", phone: "", message: "", budget_max: "", budget_currency: "USD" as "USD" | "ARS", financing: "to_define", urgency: "medium", preferred_operation: "", preferred_zone: "", priority: "normal" as "high" | "normal" | "low", tags: "" });
@@ -168,10 +169,11 @@ export default function Admin() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile]);
 
+  const orderedProperties = useMemo(() => [...properties].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()), [properties]);
   const filteredProperties = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase("es-AR");
-    return properties.filter((item) => `${item.title} ${item.location} ${item.slug} ${statusNames[item.status]}`.toLocaleLowerCase("es-AR").includes(normalized));
-  }, [properties, query]);
+    return orderedProperties.filter((item) => `${item.title} ${item.location} ${item.slug} ${statusNames[item.status]}`.toLocaleLowerCase("es-AR").includes(normalized));
+  }, [orderedProperties, query]);
   const filteredLeads = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase("es-AR");
     return leads.filter((item) => `${item.name} ${item.email ?? ""} ${item.phone ?? ""} ${item.message}`.toLocaleLowerCase("es-AR").includes(normalized));
@@ -241,7 +243,7 @@ export default function Admin() {
       surface_unit: row.surface_unit, bedrooms: row.bedrooms == null ? "" : String(row.bedrooms),
       bathrooms: row.bathrooms == null ? "" : String(row.bathrooms), rooms: row.rooms == null ? "" : String(row.rooms),
       legal_status: row.legal_status.trim().toLowerCase() === "a confirmar" ? "" : row.legal_status, features: (row.features ?? []).join(", "), description: row.description,
-      images: (row.images ?? []).map((image) => imageObjectPath(image) ?? image).join("\n"), status: row.status,
+      images: (row.images ?? []).map((image) => imageObjectPath(image) ?? image).join("\n"), cover_fit: row.cover_fit ?? "cover", cover_position_x: row.cover_position?.split(" ")[0]?.replace("%", "") || "50", cover_position_y: row.cover_position?.split(" ")[1]?.replace("%", "") || "50", status: row.status,
     });
     setImageFiles([]);
   };
@@ -293,7 +295,7 @@ export default function Admin() {
         rooms: propertyDraft.rooms ? Number(propertyDraft.rooms) : null,
         legal_status: propertyDraft.legal_status.trim(),
         features: propertyDraft.features.split(",").map((item) => item.trim()).filter(Boolean),
-        description: propertyDraft.description.trim(), images, status: propertyDraft.status,
+        description: propertyDraft.description.trim(), images, cover_fit: propertyDraft.cover_fit, cover_position: `${propertyDraft.cover_position_x}% ${propertyDraft.cover_position_y}%`, status: propertyDraft.status,
         published_at: propertyDraft.status === "published" ? new Date().toISOString() : null,
       };
       const result = editingId
@@ -323,6 +325,22 @@ export default function Admin() {
     const operation = status === "sold" ? "Venta" : status === "rented" ? "Alquiler" : row.operation;
     const { error } = await supabase.from("properties").update({ status, operation, ...(status === "published" ? { published_at: new Date().toISOString() } : {}) }).eq("id", row.id);
     if (error) toast.error(error.message); else { toast.success(`Estado actualizado: ${statusNames[status]}`); await loadWorkspace(); }
+  };
+  const reorderProperties = async (sourceId: string, targetId: string) => {
+    if (!supabase || !isAdmin || sourceId === targetId) return;
+    const client = supabase;
+    const next = [...orderedProperties];
+    const sourceIndex = next.findIndex((item) => item.id === sourceId);
+    const targetIndex = next.findIndex((item) => item.id === targetId);
+    if (sourceIndex < 0 || targetIndex < 0) return;
+    const [moved] = next.splice(sourceIndex, 1);
+    next.splice(targetIndex, 0, moved);
+    const updates = next.map((item, index) => ({ id: item.id, sort_order: index }));
+    setProperties(properties.map((item) => ({ ...item, sort_order: updates.find((update) => update.id === item.id)?.sort_order ?? item.sort_order })));
+    const results = await Promise.all(updates.map((update) => client.from("properties").update({ sort_order: update.sort_order }).eq("id", update.id)));
+    const failed = results.find((result) => result.error);
+    if (failed?.error) { toast.error(`No se pudo guardar el orden: ${failed.error.message}`); await loadWorkspace(); }
+    else toast.success("Orden de propiedades actualizado");
   };
   const addManualLead = async (event: FormEvent) => {
     event.preventDefault();
@@ -453,9 +471,9 @@ export default function Admin() {
           {tab === "pipeline" && <section className="admin-panel-card"><div className="admin-panel-heading"><div><h2>Pipeline comercial</h2><p>{isAdmin ? "Mové cada prospecto entre etapas con arrastrar y soltar o con el selector de cada tarjeta." : "Consultá los prospectos. Sólo dueño o administrador puede cambiar sus etapas."}</p></div><span className="admin-count-pill">{filteredLeads.length} prospectos</span></div><div className="admin-toolbar"><label className="admin-search"><Search size={15}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar contacto, teléfono o interés"/></label></div>{filteredLeads.length ? <LeadPipeline leads={filteredLeads} stages={leadStages} canManageStages={isAdmin} onStageChange={(id, stage) => void updateLeadStage(id, stage)} propertyTitle={(propertyId) => properties.find((item) => item.id === propertyId)?.title ?? null}/> : <EmptyState title={query.trim() ? "No hay coincidencias" : "No hay prospectos para mostrar"} detail={query.trim() ? "Probá con otro nombre, teléfono o interés." : "Las consultas del sitio y los contactos agregados por el equipo aparecerán en el pipeline."}/>}</section>}
           {tab === "properties" && <section className="admin-panel-card">
             <div className="admin-panel-heading"><div><h2>Inventario de propiedades</h2><p>Administrá precios, fotos, disponibilidad y publicación.</p></div>{canCreateProperties && <button type="button" className="admin-primary-button" onClick={openNewProperty}><Plus size={16} /> Nueva propiedad</button>}</div>
-            {editorOpen && <PropertyEditor draft={propertyDraft} setDraft={setPropertyDraft} files={imageFiles} setFiles={setImageFiles} editing={Boolean(editingId)} saving={saving} onCancel={() => { setEditingId(null); setEditorOpen(false); setPropertyDraft(blankProperty); setImageFiles([]); }} onSubmit={saveProperty} />}
-            <div className="admin-toolbar"><label className="admin-search"><Search size={15} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar título, zona o estado" /></label><span>{filteredProperties.length} propiedades</span></div>
-            {filteredProperties.length === 0 ? <EmptyState title="No hay propiedades todavía" detail="Creá un aviso para empezar a organizar el inventario." /> : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Propiedad</th><th>Precio</th><th>Estado</th><th>Actualizada</th><th>Acciones</th></tr></thead><tbody>{filteredProperties.map((item) => <tr key={item.id}><td><div className="admin-property-cell"><img src={adminImageSource(item.images?.[0])} alt="" /><div><strong>{item.title}</strong><small><MapPin size={12} /> {item.location} · {item.operation}</small></div></div></td><td>{formatPrice(Number(item.price), item.currency)}{item.price_frequency && <small className="admin-subline"> / {item.price_frequency}</small>}</td><td>{canManageProperties ? <select className={`status-select status-${item.status}`} aria-label={`Estado de ${item.title}`} value={item.status} onChange={(event) => void setPropertyStatus(item, event.target.value as PropertyStatus)}>{Object.entries(statusNames).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select> : <span className={`lead-stage-pill status-${item.status}`}>{statusNames[item.status]}</span>}</td><td>{dateLabel(item.updated_at)}</td><td><div className="admin-row-actions">{canManageProperties && <button type="button" aria-label={`Editar ${item.title}`} onClick={() => openEditProperty(item)}><Pencil size={15} /></button>}<a href={`#/propiedad/${item.slug}`} target="_blank" rel="noreferrer" aria-label={`Ver ${item.title}`}><Home size={15} /></a>{canDeleteRecords && <button type="button" className="danger" aria-label={`Archivar ${item.title}`} onClick={() => void archiveProperty(item)}><Trash2 size={15} /></button>}</div></td></tr>)}</tbody></table></div>}
+            {editorOpen && <PropertyEditor draft={propertyDraft} setDraft={setPropertyDraft} files={imageFiles} setFiles={setImageFiles} imageSource={adminImageSource} editing={Boolean(editingId)} saving={saving} onCancel={() => { setEditingId(null); setEditorOpen(false); setPropertyDraft(blankProperty); setImageFiles([]); }} onSubmit={saveProperty} />}
+            <div className="admin-toolbar"><label className="admin-search"><Search size={15} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar título, zona o estado" /></label><span>{filteredProperties.length} propiedades · arrastrá para ordenar</span></div>
+            {filteredProperties.length === 0 ? <EmptyState title="No hay propiedades todavía" detail="Creá un aviso para empezar a organizar el inventario." /> : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Propiedad</th><th>Precio</th><th>Estado</th><th>Actualizada</th><th>Acciones</th></tr></thead><tbody>{filteredProperties.map((item) => <tr key={item.id} draggable={canManageProperties} onDragStart={() => setPropertyDragId(item.id)} onDragOver={(event) => event.preventDefault()} onDrop={() => { if (propertyDragId) void reorderProperties(propertyDragId, item.id); setPropertyDragId(null); }}><td><div className="admin-property-cell"><button type="button" className="admin-drag-handle" aria-label={`Arrastrar ${item.title}`} disabled={!canManageProperties}><GripVertical size={15} /></button><img src={adminImageSource(item.images?.[0])} alt="" /><div><strong>{item.title}</strong><small><MapPin size={12} /> {item.location} · {item.operation}</small></div></div></td><td>{formatPrice(Number(item.price), item.currency)}{item.price_frequency && <small className="admin-subline"> / {item.price_frequency}</small>}</td><td>{canManageProperties ? <select className={`status-select status-${item.status}`} aria-label={`Estado de ${item.title}`} value={item.status} onChange={(event) => void setPropertyStatus(item, event.target.value as PropertyStatus)}>{Object.entries(statusNames).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select> : <span className={`lead-stage-pill status-${item.status}`}>{statusNames[item.status]}</span>}</td><td>{dateLabel(item.updated_at)}</td><td><div className="admin-row-actions">{canManageProperties && <button type="button" aria-label={`Editar ${item.title}`} onClick={() => openEditProperty(item)}><Pencil size={15} /></button>}<a href={`#/propiedad/${item.slug}`} target="_blank" rel="noreferrer" aria-label={`Ver ${item.title}`}><Home size={15} /></a>{canDeleteRecords && <button type="button" className="danger" aria-label={`Archivar ${item.title}`} onClick={() => void archiveProperty(item)}><Trash2 size={15} /></button>}</div></td></tr>)}</tbody></table></div>}
           </section>}
           {tab === "leads" && <section className="admin-panel-card"><div className="admin-panel-heading"><div><h2>Consultas y clientes</h2><p>Seguimiento comercial de consultas del sitio y contactos registrados por el equipo.</p></div><span className="admin-count-pill">{leads.length} contactos</span></div>
             <form className="admin-inline-form crm-contact-form" onSubmit={addManualLead}><strong><Plus size={15} /> Agregar contacto</strong><input required minLength={2} value={leadDraft.name} onChange={(e) => setLeadDraft({ ...leadDraft, name: e.target.value })} placeholder="Nombre"/><input type="email" value={leadDraft.email} onChange={(e) => setLeadDraft({ ...leadDraft, email: e.target.value })} placeholder="Email (opcional)"/><input value={leadDraft.phone} onChange={(e) => setLeadDraft({ ...leadDraft, phone: e.target.value })} placeholder="Teléfono"/><input required minLength={3} value={leadDraft.message} onChange={(e) => setLeadDraft({ ...leadDraft, message: e.target.value })} placeholder="Interés / nota inicial"/><input type="number" min="0" value={leadDraft.budget_max} onChange={(e) => setLeadDraft({ ...leadDraft, budget_max: e.target.value })} placeholder="Presupuesto declarado"/><select value={leadDraft.budget_currency} onChange={(e) => setLeadDraft({ ...leadDraft, budget_currency: e.target.value as "USD" | "ARS" })}><option>USD</option><option>ARS</option></select><select value={leadDraft.financing} onChange={(e) => setLeadDraft({ ...leadDraft, financing: e.target.value })}><option value="to_define">Forma de pago a definir</option><option value="cash">Contado</option><option value="mortgage">Crédito</option><option value="installments">Cuotas</option></select><select value={leadDraft.urgency} onChange={(e) => setLeadDraft({ ...leadDraft, urgency: e.target.value })}><option value="high">Urgencia alta</option><option value="medium">Urgencia media</option><option value="low">Urgencia baja</option></select><input value={leadDraft.preferred_zone} onChange={(e) => setLeadDraft({ ...leadDraft, preferred_zone: e.target.value })} placeholder="Zona de interés"/><select value={leadDraft.priority} onChange={(e) => setLeadDraft({ ...leadDraft, priority: e.target.value as "high" | "normal" | "low" })}><option value="high">Prioridad alta</option><option value="normal">Prioridad normal</option><option value="low">Prioridad baja</option></select><input value={leadDraft.tags} onChange={(e) => setLeadDraft({ ...leadDraft, tags: e.target.value })} placeholder="Etiquetas: campo, inversor"/><button className="admin-primary-button" type="submit"><Plus size={15}/> Agregar</button></form>
@@ -582,9 +600,11 @@ function Overview({ properties, leads, tasks, audit, isAdmin, setTab }: { proper
     {isAdmin && <section className="admin-panel-card"><div className="admin-panel-heading"><div><h2>Actividad reciente</h2><p>Últimos cambios registrados en la bitácora.</p></div><button className="admin-text-button" type="button" onClick={() => setTab("audit")}>Abrir auditoría</button></div>{audit.slice(0, 5).length ? audit.slice(0, 5).map((item) => <div className="overview-list-row" key={item.id}><span className="overview-avatar"><FileClock size={16}/></span><div><strong>{entityLabel(item.entity_table)} · {item.action === "INSERT" ? "creado" : item.action === "UPDATE" ? "actualizado" : "eliminado"}</strong><small>{dateLabel(item.created_at)} · {item.actor_name || item.actor_email || (item.actor_id ? "Cuenta del equipo" : "Sistema / proceso automático")}</small></div></div>) : <EmptyState title="Sin cambios todavía" detail="Las operaciones sobre datos aparecerán en la bitácora."/>}</section>}
   </>;
 }
-function PropertyEditor({ draft, setDraft, files, setFiles, editing, saving, onCancel, onSubmit }: { draft: PropertyDraft; setDraft: (draft: PropertyDraft) => void; files: File[]; setFiles: (files: File[]) => void; editing: boolean; saving: boolean; onCancel: () => void; onSubmit: (event: FormEvent) => void }) {
+function PropertyEditor({ draft, setDraft, files, setFiles, imageSource, editing, saving, onCancel, onSubmit }: { draft: PropertyDraft; setDraft: (draft: PropertyDraft) => void; files: File[]; setFiles: (files: File[]) => void; imageSource: (image?: string | null) => string | undefined; editing: boolean; saving: boolean; onCancel: () => void; onSubmit: (event: FormEvent) => void }) {
   const update = <K extends keyof PropertyDraft>(key: K, value: PropertyDraft[K]) => setDraft({ ...draft, [key]: value });
-  const previewImage = files[0] ? URL.createObjectURL(files[0]) : draft.images.split(/\n+/).map((value) => value.trim()).find((value) => /^https:\/\//i.test(value));
+  const imageList = draft.images.split(/\n+/).map((value) => value.trim()).filter(Boolean);
+  const previewImage = files[0] ? URL.createObjectURL(files[0]) : imageSource(imageList[0]);
+  const moveImage = (from: number, to: number) => { if (to < 0 || to >= imageList.length) return; const next = [...imageList]; const [moved] = next.splice(from, 1); next.splice(to, 0, moved); update("images", next.join("\n")); };
   return <form className="admin-property-editor" onSubmit={onSubmit}><div className="editor-heading"><div><h3>{editing ? "Editar propiedad" : "Nueva propiedad"}</h3><p>Los borradores no se muestran en la página pública.</p></div><button type="button" className="admin-icon-button" onClick={onCancel} aria-label="Cerrar formulario"><X size={17}/></button></div>
     <div className="admin-form-grid">
       <label className="field-wide">Título<input required value={draft.title} onChange={(e) => update("title", e.target.value)} placeholder="Casa con parque y vista a las sierras"/></label>
@@ -605,10 +625,12 @@ function PropertyEditor({ draft, setDraft, files, setFiles, editing, saving, onC
       <label>Estado<select value={draft.status} onChange={(e) => { const status = e.target.value as PropertyStatus; setDraft({ ...draft, status, ...(status === "sold" ? { operation: "Venta" as const } : status === "rented" ? { operation: "Alquiler" as const } : {}) }); }}>{Object.entries(statusNames).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
       <label className="field-wide">Características <small>Separadas por coma</small><input value={draft.features} onChange={(e) => update("features", e.target.value)} placeholder="Parque, pileta, gas natural"/></label>
       <label className="field-wide">Descripción<textarea rows={4} value={draft.description} onChange={(e) => update("description", e.target.value)} placeholder="Información clara sobre el inmueble"/></label>
-      <label className="field-wide">Imágenes <small>Una URL HTTPS o ruta privada por línea (hasta 12)</small><textarea rows={3} value={draft.images} onChange={(e) => update("images", e.target.value)} placeholder="https://..."/></label>
+      <label className="field-wide">Imágenes <small>Una URL HTTPS o ruta privada por línea (hasta 12). La primera será la portada.</small><textarea rows={3} value={draft.images} onChange={(e) => update("images", e.target.value)} placeholder="https://..."/></label>
       <label className="field-wide admin-file-picker"><UploadCloud size={17}/> Subir fotos desde tu dispositivo<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={(e) => setFiles([...files, ...Array.from(e.target.files ?? [])].slice(0, 12))}/><small>{files.length ? `${files.length} archivo(s) listos · máximo 8 MB cada uno` : "Las fotos de borradores quedan privadas; los avisos activos se muestran con enlaces temporales."}</small></label>
+      <div className="field-wide admin-photo-order"><strong>Orden de fotos</strong><small>Arrastrá las miniaturas. La primera queda como portada.</small><div className="admin-photo-order-grid">{imageList.map((image, index) => <div className={`admin-photo-order-item ${index === 0 ? "is-cover" : ""}`} key={`${image}-${index}`} draggable onDragStart={(event) => event.dataTransfer.setData("text/plain", String(index))} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { const from = Number(event.dataTransfer.getData("text/plain")); if (Number.isInteger(from)) moveImage(from, index); }}><img src={imageSource(image)} alt={`Foto ${index + 1}`} /><span>{index === 0 ? "Portada" : `Foto ${index + 1}`}</span></div>)}{files.map((file, index) => <div className="admin-photo-order-item is-upload" key={`${file.name}-${index}`}><img src={URL.createObjectURL(file)} alt={`Nueva foto ${index + 1}`} /><span>Nueva {index + 1}</span></div>)}</div></div>
+      <div className="field-wide admin-cover-controls"><strong>Encuadre de portada</strong><small>Elegí si la imagen llena el espacio o se muestra completa y ajustá el punto focal.</small><label>Modo<select value={draft.cover_fit} onChange={(e) => update("cover_fit", e.target.value as PropertyDraft["cover_fit"])}><option value="cover">Llenar marco</option><option value="contain">Mostrar completa</option></select></label><label>Horizontal: {draft.cover_position_x}%<input type="range" min="0" max="100" value={draft.cover_position_x} onChange={(e) => update("cover_position_x", e.target.value)} /></label><label>Vertical: {draft.cover_position_y}%<input type="range" min="0" max="100" value={draft.cover_position_y} onChange={(e) => update("cover_position_y", e.target.value)} /></label></div>
     </div>
-    <aside className="property-live-preview"><span className="admin-eyebrow">VISTA PREVIA EN VIVO</span>{previewImage ? <img src={previewImage} alt="Vista previa de la propiedad" /> : <div className="property-live-preview-empty"><Home size={22} /><span>Agregá una foto para verla acá</span></div>}<div><small>{draft.operation} · {draft.category}</small><h4>{draft.title || "Título de la propiedad"}</h4><p>{draft.location || "Localidad"}{draft.region ? ` · ${draft.region}` : ""}</p><strong>{draft.price ? `${draft.currency} ${Number(draft.price).toLocaleString("es-AR")}` : "Precio a confirmar"}</strong></div></aside>
+    <aside className="property-live-preview"><span className="admin-eyebrow">VISTA PREVIA EN VIVO</span>{previewImage ? <img src={previewImage} style={{ objectFit: draft.cover_fit, objectPosition: `${draft.cover_position_x}% ${draft.cover_position_y}%` }} alt="Vista previa de la propiedad" /> : <div className="property-live-preview-empty"><Home size={22} /><span>Agregá una foto para verla acá</span></div>}<div><small>{draft.operation} · {draft.category}</small><h4>{draft.title || "Título de la propiedad"}</h4><p>{draft.location || "Localidad"}{draft.region ? ` · ${draft.region}` : ""}</p><strong>{draft.price ? `${draft.currency} ${Number(draft.price).toLocaleString("es-AR")}` : "Precio a confirmar"}</strong></div></aside>
     <div className="editor-actions"><button type="button" className="admin-secondary-button" onClick={onCancel}><ArrowLeft size={15}/> Cancelar</button><button type="submit" disabled={saving} className="admin-primary-button">{saving ? <LoaderCircle className="spin" size={16}/> : <Save size={16}/>} {saving ? "Guardando…" : editing ? "Guardar cambios" : "Crear propiedad"}</button></div>
   </form>;
 }

@@ -36,6 +36,9 @@ export type PropertyRow = {
   features: string[] | null;
   description: string;
   images: string[] | null;
+  cover_fit: "cover" | "contain";
+  cover_position: string;
+  sort_order: number;
   status: PropertyStatus;
   published_at: string | null;
   created_at: string;
@@ -64,6 +67,9 @@ export function propertyFromRow(row: PropertyRow): Property {
     features: row.features ?? [],
     description: row.description,
     images: row.images ?? [],
+    coverFit: row.cover_fit ?? "cover",
+    coverPosition: row.cover_position ?? "50% 50%",
+    sortOrder: row.sort_order ?? 0,
     demo: false,
     status: row.status,
   };

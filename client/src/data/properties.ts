@@ -20,6 +20,9 @@ export type Property = {
   features: string[];
   description: string;
   images: string[];
+  coverFit?: "cover" | "contain";
+  coverPosition?: string;
+  sortOrder?: number;
   demo: boolean;
   status?: PropertyStatus;
 };

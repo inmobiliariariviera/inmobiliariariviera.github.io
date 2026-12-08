@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { ImageOff } from "lucide-react";
 
 type Props = {
@@ -8,6 +8,7 @@ type Props = {
   loading?: "eager" | "lazy";
   fetchPriority?: "high" | "low" | "auto";
   unavailableLabel?: string;
+  style?: CSSProperties;
 };
 
 export default function ProgressiveImage({
@@ -17,6 +18,7 @@ export default function ProgressiveImage({
   loading = "lazy",
   fetchPriority = "auto",
   unavailableLabel = "Foto no disponible",
+  style,
 }: Props) {
   const [state, setState] = useState<"loading" | "loaded" | "failed">(src ? "loading" : "failed");
 
@@ -28,6 +30,7 @@ export default function ProgressiveImage({
       {src && state !== "failed" && (
         <img
           className="progressive-image-element"
+          style={style}
           src={src}
           alt={alt}
           loading={loading}

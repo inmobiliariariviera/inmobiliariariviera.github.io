@@ -28,6 +28,7 @@ export function usePublicProperties(): PublicPropertiesState {
       .from("properties")
       .select("*")
       .in("status", ["published", "sold", "rented"])
+      .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false })
       .then(({ data, error }) => {
         if (!active) return;
