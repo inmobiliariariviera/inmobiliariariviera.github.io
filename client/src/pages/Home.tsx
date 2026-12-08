@@ -152,15 +152,15 @@ export default function Home() {
           ) : filteredProperties.length ? (
             <div key={filterKey} className="property-grid property-grid-transition">{filteredProperties.map((property) => <PropertyCard key={property.id ?? property.slug} property={property} />)}</div>
           ) : properties.length === 0 ? (
-            <div className="empty-state empty-state-opportunities"><span className="empty-state-icon"><Search size={23} /></span><h3>Estamos incorporando nuevas oportunidades.</h3><p>Si querés, escribinos y te avisamos por WhatsApp cuando haya nuevas propiedades disponibles.</p><a className="button button-primary" href={alertsLink} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={17} /> Recibir avisos por WhatsApp</a></div>
+            <div className="empty-state empty-state-opportunities"><span className="empty-state-icon"><Search size={23} /></span><h3>Estamos incorporando nuevas oportunidades.</h3><p>Si querés, escribinos y te avisamos por WhatsApp cuando haya nuevas propiedades disponibles.</p><a className="button button-whatsapp" href={alertsLink} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={17} /> Recibir avisos por WhatsApp</a></div>
           ) : (
-            <div className="empty-state empty-state-opportunities"><span className="empty-state-icon"><Search size={23} /></span><h3>No encontramos propiedades con esos criterios.</h3><p>Probá cambiar algún filtro o pedinos que te avisemos cuando aparezca una oportunidad.</p><div className="empty-state-actions"><button className="button button-secondary" type="button" onClick={clearFilters}>Limpiar filtros</button><a className="button button-primary" href={alertsLink} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={17} /> Recibir avisos</a></div></div>
+            <div className="empty-state empty-state-opportunities"><span className="empty-state-icon"><Search size={23} /></span><h3>No encontramos propiedades con esos criterios.</h3><p>Probá cambiar algún filtro o pedinos que te avisemos cuando aparezca una oportunidad.</p><div className="empty-state-actions"><button className="button button-secondary" type="button" onClick={clearFilters}>Limpiar filtros</button><a className="button button-whatsapp" href={alertsLink} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={17} /> Recibir avisos</a></div></div>
           )}
         </section>
 
         <section className="sell-banner" id="ofrecer" data-scroll-reveal>
           <div><span className="eyebrow">¿TENÉS UNA PROPIEDAD?</span><h2>Tu próximo capítulo<br />puede empezar acá.</h2></div>
-          <a className="button button-light" href={createWhatsAppUrl("Hola, quiero ofrecer mi propiedad. Me gustaría conversar sobre la venta o el alquiler.")} target="_blank" rel="noopener noreferrer">Ofrecer mi propiedad por WhatsApp <ArrowRight size={17} /></a>
+          <a className="button button-whatsapp" href={createWhatsAppUrl("Hola, quiero ofrecer mi propiedad. Me gustaría conversar sobre la venta o el alquiler.")} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={18} /> Ofrecer mi propiedad por WhatsApp <ArrowRight size={17} /></a>
         </section>
 
         <TrustSection featuredProperties={properties.filter((property) => property.images.length > 0)} />

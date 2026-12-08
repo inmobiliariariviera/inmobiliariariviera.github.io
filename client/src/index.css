@@ -3249,3 +3249,92 @@ html[data-theme="dark"] .site-footer .footer-brand-lockup:hover .footer-brand st
 .admin-cover-controls select { min-height: 32px; padding: 6px; border: 1px solid #dfe6ea; border-radius: 6px; background: #fff; color: #374d5d; font-size: 10px; }
 .admin-cover-controls input[type="range"] { width: 100%; accent-color: #25358a; }
 @media (max-width: 650px) { .admin-cover-controls { grid-template-columns: 1fr; } .admin-cover-controls label { grid-column: 1; } }
+
+/* Paleta comercial: amarillo para avanzar en una decisión y verde reservado para WhatsApp. */
+.app-shell:not(.admin-shell) .button-primary,
+.app-shell:not(.admin-shell) .lead-submit-button {
+  border-color: #e4b93d;
+  background: #f2c94c;
+  color: #142653;
+  box-shadow: 0 9px 22px rgba(176,133,19,.2);
+}
+.app-shell:not(.admin-shell) .button-primary:hover:not(:disabled),
+.app-shell:not(.admin-shell) .lead-submit-button:hover:not(:disabled) {
+  border-color: #d6a92d;
+  background: #f7d66a;
+  color: #102044;
+  box-shadow: 0 11px 25px rgba(176,133,19,.28);
+}
+.app-shell:not(.admin-shell) .button-whatsapp {
+  border-color: #1daa59;
+  background: #25d366;
+  color: #073b22;
+  box-shadow: 0 9px 22px rgba(18,144,72,.2);
+}
+.app-shell:not(.admin-shell) .button-whatsapp:hover {
+  border-color: #168c49;
+  background: #35df75;
+  color: #052d1a;
+  box-shadow: 0 11px 25px rgba(18,144,72,.28);
+}
+.app-shell:not(.admin-shell) .button-whatsapp svg { color: currentColor; }
+.app-shell:not(.admin-shell) .reviews-google-button {
+  border-color: #25358a;
+  background: #25358a;
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(37,53,138,.18);
+}
+.app-shell:not(.admin-shell) .contact-action-whatsapp {
+  border-color: #1daa59;
+  background: #25d366;
+  color: #073b22;
+  box-shadow: 0 7px 18px rgba(18,144,72,.16);
+}
+.app-shell:not(.admin-shell) .contact-action-whatsapp small { color: #14552f; }
+.app-shell:not(.admin-shell) .contact-action-whatsapp:hover { background: #35df75; border-color: #168c49; color: #052d1a; }
+html[data-theme="dark"] .app-shell:not(.admin-shell) .button-primary,
+html[data-theme="dark"] .app-shell:not(.admin-shell) .lead-submit-button {
+  border-color: #f2c94c;
+  background: #f2c94c;
+  color: #142653;
+}
+html[data-theme="dark"] .app-shell:not(.admin-shell) .button-primary:hover:not(:disabled),
+html[data-theme="dark"] .app-shell:not(.admin-shell) .lead-submit-button:hover:not(:disabled) { background: #f7d66a; color: #102044; }
+html[data-theme="dark"] .app-shell:not(.admin-shell) .button-whatsapp,
+html[data-theme="dark"] .app-shell:not(.admin-shell) .contact-action-whatsapp { border-color: #32d96e; background: #25d366; color: #052d1a; }
+html[data-theme="dark"] .app-shell:not(.admin-shell) .button-whatsapp:hover,
+html[data-theme="dark"] .app-shell:not(.admin-shell) .contact-action-whatsapp:hover { background: #48e580; border-color: #65ed98; color: #032214; }
+html[data-theme="dark"] .app-shell:not(.admin-shell) .contact-action-whatsapp small { color: #0c4e2b; }
+
+/* Acabado visual integral: más aire, jerarquía y consistencia entre secciones. */
+.app-shell:not(.admin-shell) main { background: linear-gradient(180deg, #f8faff 0%, #f5f7fb 42%, #fbfcff 100%); }
+.app-shell:not(.admin-shell) .home-hero { min-height: 420px; padding-top: 78px; padding-bottom: 62px; }
+.app-shell:not(.admin-shell) .hero-visual { border: 1px solid rgba(255,255,255,.72); border-radius: 22px; box-shadow: 0 22px 58px rgba(25,49,83,.16); }
+.app-shell:not(.admin-shell) .search-panel { margin-top: -4px; border-radius: 18px; padding: 18px; }
+.app-shell:not(.admin-shell) .listing-section { padding-top: 88px; padding-bottom: 82px; }
+.app-shell:not(.admin-shell) .section-heading-row h2,
+.app-shell:not(.admin-shell) .content-card-header h2 { font-size: clamp(28px, 3vw, 36px); }
+.app-shell:not(.admin-shell) .property-grid { gap: 22px; }
+.app-shell:not(.admin-shell) .property-card { border-radius: 18px; border-color: #e1e7f0; box-shadow: 0 5px 18px rgba(28,47,79,.035); }
+.app-shell:not(.admin-shell) .property-card:hover { transform: translateY(-6px); box-shadow: 0 20px 42px rgba(28,47,79,.13); }
+.app-shell:not(.admin-shell) .property-card-image-wrap { height: 226px; }
+.app-shell:not(.admin-shell) .property-card-body { padding: 19px 19px 17px; }
+.app-shell:not(.admin-shell) .operation-pill { bottom: 14px; left: 14px; border-radius: 999px; padding-inline: 12px; }
+.app-shell:not(.admin-shell) .sell-banner { margin-top: 68px; margin-bottom: 78px; border-radius: 24px; border: 1px solid rgba(255,255,255,.2); box-shadow: 0 24px 54px rgba(20,45,83,.17); }
+.app-shell:not(.admin-shell) .sell-banner .button-whatsapp { min-height: 50px; border-radius: 12px; font-weight: 800; }
+.app-shell:not(.admin-shell) .contact-section { margin-bottom: 82px; border-radius: 20px; box-shadow: 0 16px 38px rgba(24,46,78,.065); }
+.app-shell:not(.admin-shell) .contact-copy h2 { font-size: clamp(25px, 3vw, 34px); }
+.app-shell:not(.admin-shell) .lead-inquiry-card { border-radius: 18px; box-shadow: 0 12px 30px rgba(24,46,78,.07); }
+.app-shell:not(.admin-shell) .reviews-section { border-radius: 20px; box-shadow: 0 14px 34px rgba(24,46,78,.06); }
+html[data-theme="dark"] .app-shell:not(.admin-shell) main { background: linear-gradient(180deg, #101722 0%, #0d131d 48%, #101722 100%); }
+html[data-theme="dark"] .app-shell:not(.admin-shell) .property-card { border-color: #2b3546; box-shadow: 0 9px 28px rgba(0,0,0,.2); }
+html[data-theme="dark"] .app-shell:not(.admin-shell) .property-card:hover { box-shadow: 0 20px 42px rgba(0,0,0,.35); }
+html[data-theme="dark"] .app-shell:not(.admin-shell) .search-panel,
+html[data-theme="dark"] .app-shell:not(.admin-shell) .contact-section { border-color: #303b4e; box-shadow: 0 14px 34px rgba(0,0,0,.25); }
+@media (max-width: 760px) {
+  .app-shell:not(.admin-shell) .home-hero { min-height: auto; padding-top: 58px; padding-bottom: 46px; }
+  .app-shell:not(.admin-shell) .listing-section { padding-top: 66px; padding-bottom: 58px; }
+  .app-shell:not(.admin-shell) .property-card-image-wrap { height: 214px; }
+  .app-shell:not(.admin-shell) .sell-banner { margin-top: 48px; margin-bottom: 58px; }
+  .app-shell:not(.admin-shell) .contact-section { margin-bottom: 58px; }
+}
