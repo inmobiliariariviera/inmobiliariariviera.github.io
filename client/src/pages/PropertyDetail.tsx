@@ -136,7 +136,7 @@ export default function PropertyDetail() {
               <div className="content-card-header">
                 <div className="detail-heading-copy">
                   <span className="detail-heading-mark" aria-hidden="true"><Sparkles size={18} /></span>
-                  <h2 id="detail-content-heading">Lo esencial</h2>
+                  <h2 id="detail-content-heading">Información de la propiedad</h2>
                 </div>
                 <button className="text-share" type="button" aria-label="Compartir esta propiedad" onClick={share}>
                   <Share2 size={16} aria-hidden="true" /><span>Compartir</span>
