@@ -3852,6 +3852,46 @@ html[data-theme="dark"] .google-rating-meta > small { color: #aab6c9; }
   .app-shell:not(.admin-shell) .hero-art-ridge-front { transition: none !important; }
 }
 
+/* Halo azul en modo claro; en oscuro solo aparece al interactuar, sin brillo constante. */
+html:not([data-theme="dark"]) .brand-mark::before,
+html:not([data-theme="dark"]) .footer-logo-mark::before {
+  background: radial-gradient(ellipse at center, rgba(64,85,173,.34) 0%, rgba(82,103,176,.16) 45%, transparent 76%);
+  opacity: .5;
+  animation: riviera-logo-aura 5.4s ease-in-out infinite;
+}
+html[data-theme="dark"] .brand-mark::before,
+html[data-theme="dark"] .footer-logo-mark::before {
+  background: radial-gradient(ellipse at center, rgba(142,160,223,.5) 0%, rgba(82,103,176,.22) 45%, transparent 76%);
+  opacity: 0;
+  animation: none;
+  transition: opacity .28s ease;
+}
+html[data-theme="dark"] .brand-lockup:hover .brand-mark::before,
+html[data-theme="dark"] .brand-lockup:focus-visible .brand-mark::before,
+html[data-theme="dark"] .footer-brand-lockup:hover .footer-logo-mark::before,
+html[data-theme="dark"] .footer-brand-lockup:focus-visible .footer-logo-mark::before { opacity: .82; }
+
+/* Mantener el wordmark azul y legible al pasar el cursor en fondos claros. */
+html:not([data-theme="dark"]) .brand-lockup .brand-text strong,
+html:not([data-theme="dark"]) .footer-brand-lockup .footer-brand strong {
+  color: #1d2c83;
+  text-shadow: none;
+}
+html:not([data-theme="dark"]) .brand-lockup:hover .brand-text strong,
+html:not([data-theme="dark"]) .brand-lockup:focus-visible .brand-text strong,
+html:not([data-theme="dark"]) .footer-brand-lockup:hover .footer-brand strong,
+html:not([data-theme="dark"]) .footer-brand-lockup:focus-visible .footer-brand strong {
+  color: #1d2c83;
+  text-shadow: 0 0 5px rgba(82,103,176,.18), 0 0 13px rgba(82,103,176,.2);
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-theme="dark"]) .brand-mark::before,
+  html:not([data-theme="dark"]) .footer-logo-mark::before,
+  html[data-theme="dark"] .brand-mark::before,
+  html[data-theme="dark"] .footer-logo-mark::before { animation: none !important; transition: none !important; }
+}
+
 /* La hamburguesa conserva el azul de marca, integrada al header y sin efecto flotante. */
 @media (max-width: 600px) {
   html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .site-header .mobile-menu-toggle,
