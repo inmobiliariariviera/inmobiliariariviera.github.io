@@ -2394,6 +2394,7 @@ html[data-theme="dark"] .skeleton-copy span { background: linear-gradient(105deg
 #propiedades, #confianza, #preguntas, #resenas, #contacto { scroll-margin-top: 82px; }
 .header-nav { gap: 4px; }
 .header-section-link-featured { color: #1d2c83 !important; font-weight: 750 !important; }
+html[data-theme="dark"] .header-section-link-featured { color: #edf1fb !important; }
 .header-nav .header-sell-link { min-height: 38px; padding-inline: 16px; color: #fff; background: linear-gradient(135deg, #1d2c83, #4055ad); box-shadow: 0 8px 18px rgba(29,44,131,.18); }
 .header-nav .header-sell-link:hover { color: #fff; border-color: transparent; background: linear-gradient(135deg, #263891, #5267b0); box-shadow: 0 10px 22px rgba(29,44,131,.25); }
 @media (max-width: 600px) {
