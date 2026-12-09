@@ -3869,16 +3869,23 @@ html:not([data-theme="dark"]) .footer-brand-lockup:focus-visible .footer-brand s
   text-shadow: 0 0 5px rgba(82,103,176,.18), 0 0 13px rgba(82,103,176,.2);
   filter: none;
 }
-html[data-theme="dark"] .brand-text small { text-shadow: 0 0 4px rgba(190,208,255,.28), 0 0 10px rgba(82,103,176,.24); }
-html[data-theme="dark"] .brand-lockup:hover .brand-text small,
-html[data-theme="dark"] .brand-lockup:focus-visible .brand-text small {
-  color: #fff;
-  text-shadow: 0 0 4px rgba(255,255,255,.9), 0 0 12px rgba(160,190,255,.8), 0 0 22px rgba(82,103,176,.72);
+html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .brand-lockup .brand-text small {
+  color: #64719b;
+  text-shadow: 0 0 4px rgba(82,103,176,.18), 0 0 9px rgba(82,103,176,.1);
 }
-html:not([data-theme="dark"]) .brand-lockup:hover .brand-text small,
-html:not([data-theme="dark"]) .brand-lockup:focus-visible .brand-text small {
+html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .brand-lockup:hover .brand-text small,
+html:not([data-theme="dark"]) .app-shell:not(.admin-shell) .brand-lockup:focus-visible .brand-text small {
   color: #64719b;
   text-shadow: 0 0 5px rgba(82,103,176,.4), 0 0 13px rgba(82,103,176,.35);
+}
+html[data-theme="dark"] .app-shell:not(.admin-shell) .brand-lockup .brand-text small {
+  color: #edf1fb;
+  text-shadow: 0 0 4px rgba(190,208,255,.28), 0 0 10px rgba(82,103,176,.24);
+}
+html[data-theme="dark"] .app-shell:not(.admin-shell) .brand-lockup:hover .brand-text small,
+html[data-theme="dark"] .app-shell:not(.admin-shell) .brand-lockup:focus-visible .brand-text small {
+  color: #fff;
+  text-shadow: 0 0 4px rgba(255,255,255,.9), 0 0 12px rgba(160,190,255,.8), 0 0 22px rgba(82,103,176,.72);
 }
 @media (prefers-reduced-motion: reduce) {
   html:not([data-theme="dark"]) .brand-mark::before,
