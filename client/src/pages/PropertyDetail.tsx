@@ -1,5 +1,5 @@
 import { useParams, Link } from "wouter";
-import { Check, ChevronRight, Heart, MapPin, MessageSquareText, Share2 } from "lucide-react";
+import { Bath, BedDouble, Check, ChevronRight, FileText, Heart, LayoutGrid, MapPin, MessageSquareText, Ruler, Share2, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import SiteHeader from "@/components/real-estate/SiteHeader";
 import SiteFooter from "@/components/real-estate/SiteFooter";
@@ -13,6 +13,19 @@ import { toast } from "sonner";
 import { createWhatsAppUrl } from "@/lib/contact";
 import { propertyMetaDescription, propertyMetaImage, propertyPublicUrl, propertyShareText, PUBLIC_SITE_URL } from "@/lib/propertyMeta";
 import { usePageMetadata } from "@/lib/usePageMetadata";
+
+const isPlaceholderText = (value: string) => {
+  const compact = value.trim().replace(/\s+/g, "");
+  return compact.length >= 8 && /^([\p{L}])\1+$/u.test(compact);
+};
+
+const technicalFactIcon = (label: string) => {
+  if (label.startsWith("Superficie")) return Ruler;
+  if (label === "Ambientes") return LayoutGrid;
+  if (label === "Dormitorios") return BedDouble;
+  if (label === "Baños") return Bath;
+  return FileText;
+};
 
 export default function PropertyDetail() {
   const { slug } = useParams();
@@ -71,6 +84,8 @@ export default function PropertyDetail() {
     ...(property.bathrooms ? [["Baños", String(property.bathrooms)] as [string, string]] : []),
     ...(property.legalStatus.trim() && property.legalStatus.trim().toLowerCase() !== "a confirmar" ? [["Documentación", property.legalStatus.trim()] as [string, string]] : []),
   ];
+  const descriptionParagraphs = property.description.split(/\r?\n+/).map((paragraph) => paragraph.trim()).filter((paragraph) => paragraph && !isPlaceholderText(paragraph));
+  const visibleFeatures = property.features.filter((feature) => feature.trim() && !isPlaceholderText(feature));
   const shareUrl = propertyPublicUrl(property);
   const shareText = propertyShareText(property, shareUrl);
   const inquiryUrl = createWhatsAppUrl(`Hola, me interesa consultar por ${property.title}.`);
@@ -109,13 +124,51 @@ export default function PropertyDetail() {
         <div className="detail-layout" data-scroll-reveal>
           <div className="detail-main-column">
             <PropertyGallery images={property.images} title={property.title} coverFit={property.coverFit} coverPosition={property.coverPosition} />
-            <section className="detail-content-card">
-              <div className="content-card-header"><div><span className="eyebrow">DETALLES DE LA PROPIEDAD</span><h2>Una descripción clara del lugar.</h2></div><button className="text-share" type="button" onClick={share}><Share2 size={16} /> Compartir</button></div>
-              <section className="description-block"><h3>Descripción</h3><p className="property-description">{property.description}</p></section>
-              {property.features.length > 0 && <div className="feature-list">{property.features.map((feature) => <span key={feature}><Check size={15} /> {feature}</span>)}</div>}
+            <section className="detail-content-card" aria-labelledby="detail-content-heading">
+              <div className="content-card-header">
+                <div className="detail-heading-copy">
+                  <span className="eyebrow">LA PROPIEDAD, EN DETALLE</span>
+                  <h2 id="detail-content-heading">Todo lo que necesitás saber</h2>
+                  <p>Descripción, puntos destacados y datos clave para evaluarla mejor.</p>
+                </div>
+                <button className="text-share" type="button" aria-label="Compartir esta propiedad" onClick={share}>
+                  <Share2 size={16} aria-hidden="true" /><span>Compartir</span>
+                </button>
+              </div>
+              <section className="description-block" aria-labelledby="property-description-heading">
+                <div className="detail-section-heading">
+                  <span className="detail-section-icon" aria-hidden="true"><FileText size={17} /></span>
+                  <h3 id="property-description-heading">Descripción</h3>
+                </div>
+                <div className="property-description">
+                  {descriptionParagraphs.length > 0
+                    ? descriptionParagraphs.map((paragraph, index) => <p key={`${index}-${paragraph}`}>{paragraph}</p>)
+                    : <p className="property-description-empty">La descripción todavía no está disponible. Escribinos y te contamos más sobre esta propiedad.</p>}
+                </div>
+              </section>
+              {visibleFeatures.length > 0 && (
+                <section className="detail-highlights" aria-labelledby="property-highlights-heading">
+                  <div className="detail-section-heading">
+                    <span className="detail-section-icon detail-section-icon-highlight" aria-hidden="true"><Sparkles size={17} /></span>
+                    <h3 id="property-highlights-heading">Características destacadas</h3>
+                  </div>
+                  <div className="feature-list">{visibleFeatures.map((feature, index) => <span key={`${feature}-${index}`}><Check size={15} aria-hidden="true" /> {feature}</span>)}</div>
+                </section>
+              )}
               <section className="technical-sheet" aria-labelledby="technical-sheet-heading">
-                <h3 id="technical-sheet-heading">Datos de la propiedad</h3>
-                <dl>{technicalFacts.map(([label, value]) => <div className="technical-row" key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+                <div className="technical-sheet-header">
+                  <div>
+                    <span className="eyebrow">DATOS CLAVE</span>
+                    <h3 id="technical-sheet-heading">Ficha técnica</h3>
+                  </div>
+                  <span className="technical-fact-count">{technicalFacts.length} {technicalFacts.length === 1 ? "dato" : "datos"}</span>
+                </div>
+                <dl className="technical-grid">
+                  {technicalFacts.map(([label, value]) => {
+                    const FactIcon = technicalFactIcon(label);
+                    return <div className="technical-fact" key={label}><dt><span className="technical-fact-icon" aria-hidden="true"><FactIcon size={15} /></span>{label}</dt><dd>{value}</dd></div>;
+                  })}
+                </dl>
               </section>
             </section>
             {!property.demo && <LeadInquiryForm propertyId={property.id} propertyTitle={property.title} />}
