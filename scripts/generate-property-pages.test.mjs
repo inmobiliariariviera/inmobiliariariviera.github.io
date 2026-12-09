@@ -42,6 +42,19 @@ test("renders public property metadata and useful initial HTML without exposing 
   assert.match(html, /<meta name="robots" content="index,follow">/);
 });
 
+test("omits repeated-letter placeholder text from static metadata and fallback content", () => {
+  const html = renderPropertyPage(baseHtml, { ...property, description: "ffffffffffffffffffff" });
+  assert.doesNotMatch(html, /f{8,}/i);
+  assert.match(html, /La descripción todavía no está disponible/);
+  assert.match(html, /Venta de casa en Loma Bola, Traslasierra, Córdoba/);
+});
+
+test("keeps useful paragraphs while removing placeholder lines from static pages", () => {
+  const html = renderPropertyPage(baseHtml, { ...property, description: "ffffffffffff\nTerreno con acceso y servicios." });
+  assert.doesNotMatch(html, /f{8,}/i);
+  assert.match(html, /Terreno con acceso y servicios\./);
+});
+
 test("uses the stable brand image for external presigned URLs and query-bearing images", () => {
   const signedImage = "https://images.example.com/casa.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=600&X-Amz-Signature=private-signature";
   const html = renderPropertyPage(baseHtml, { ...property, images: [signedImage] });

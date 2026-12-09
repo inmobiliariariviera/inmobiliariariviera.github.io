@@ -64,8 +64,22 @@ function surfaceLabel(property) {
   return `${amount.toLocaleString("es-AR")} ${property.surface_unit === "ha" ? "hectáreas" : "m²"}`;
 }
 
+function isPlaceholderText(value) {
+  const compact = cleanText(value).replace(/\s+/g, "");
+  return compact.length >= 8 && /^([\p{L}])\1+$/u.test(compact);
+}
+
+function propertyDescription(value = "") {
+  return String(value)
+    .replace(/<[^>]*>/g, "\n")
+    .split(/\r?\n+/)
+    .map(cleanText)
+    .filter((paragraph) => paragraph && !isPlaceholderText(paragraph))
+    .join(" ");
+}
+
 function metaDescription(property) {
-  const summary = cleanText(property.description) || `${property.operation} de ${String(property.category).toLowerCase()} en ${property.location}, ${property.region}.`;
+  const summary = propertyDescription(property.description) || `${property.operation} de ${String(property.category).toLowerCase()} en ${property.location}, ${property.region}.`;
   const full = `${summary} ${property.operation} · ${property.location}.`;
   return full.length > 155 ? `${full.slice(0, 154).trimEnd()}…` : full;
 }
@@ -82,6 +96,7 @@ export function renderPropertyPage(baseHtml, property, siteOrigin = DEFAULT_ORIG
   const url = new URL(`/propiedad/${encodeURIComponent(property.slug)}/`, origin).href;
   const title = `${cleanText(property.title)} | RIVIERA Inmobiliaria`;
   const description = metaDescription(property);
+  const contentDescription = propertyDescription(property.description) || "La descripción todavía no está disponible. Escribinos y te contamos más sobre esta propiedad.";
   const image = safeShareImage(property.images, origin);
   const operation = cleanText(property.operation);
   const category = cleanText(property.category);
@@ -103,7 +118,7 @@ export function renderPropertyPage(baseHtml, property, siteOrigin = DEFAULT_ORIG
     },
     provider: { "@type": "RealEstateAgent", name: "RIVIERA Inmobiliaria", url: origin },
   };
-  const fallback = `<main class="share-fallback"><article><p>RIVIERA Inmobiliaria · Propiedades en Traslasierra</p><h1>${escapeHtml(cleanText(property.title))}</h1><p>${escapeHtml(operation)} · ${escapeHtml(category)} · ${escapeHtml(location)}</p><p><strong>${escapeHtml(money(property.price, property.currency))}${property.price_frequency ? ` / ${escapeHtml(property.price_frequency)}` : ""}</strong> · ${escapeHtml(surfaceLabel(property))}</p><p>${escapeHtml(cleanText(property.description))}</p><a href="../../#/propiedad/${encodeURIComponent(property.slug)}">Abrir ficha completa y consultar a RIVIERA</a></article></main>`;
+  const fallback = `<main class="share-fallback"><article><p>RIVIERA Inmobiliaria · Propiedades en Traslasierra</p><h1>${escapeHtml(cleanText(property.title))}</h1><p>${escapeHtml(operation)} · ${escapeHtml(category)} · ${escapeHtml(location)}</p><p><strong>${escapeHtml(money(property.price, property.currency))}${property.price_frequency ? ` / ${escapeHtml(property.price_frequency)}` : ""}</strong> · ${escapeHtml(surfaceLabel(property))}</p><p>${escapeHtml(contentDescription)}</p><a href="../../#/propiedad/${encodeURIComponent(property.slug)}">Abrir ficha completa y consultar a RIVIERA</a></article></main>`;
   const meta = [
     `<meta property="og:type" content="website">`,
     `<meta property="og:title" content="${escapeHtml(title)}">`,
