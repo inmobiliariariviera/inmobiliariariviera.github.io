@@ -1,6 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { properties } from "@/data/properties";
-import { BRAND_IMAGE_URL, propertyMetaImage } from "@/lib/propertyMeta";
+import { BRAND_IMAGE_URL, propertyMetaDescription, propertyMetaImage } from "@/lib/propertyMeta";
+
+describe("propertyMetaDescription", () => {
+  const property = properties[0];
+
+  it("reemplaza una descripción de relleno por un resumen útil", () => {
+    const description = propertyMetaDescription({ ...property, description: "ffffffffffffffffffffffff" });
+    expect(description.toLowerCase()).not.toContain("ffffffff");
+    expect(description).toContain(`${property.operation} de ${property.category.toLowerCase()}`);
+  });
+
+  it("conserva los párrafos reales y descarta las líneas de relleno", () => {
+    const description = propertyMetaDescription({ ...property, description: "ffffffffffff\nTerreno con acceso y servicios." });
+    expect(description).toContain("Terreno con acceso y servicios.");
+    expect(description.toLowerCase()).not.toContain("ffffffff");
+  });
+});
 
 describe("propertyMetaImage", () => {
   const property = properties[0];

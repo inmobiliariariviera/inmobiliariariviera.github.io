@@ -29,10 +29,18 @@ function shortDescription(value: string, maxLength = 155): string {
   return `${normalized.slice(0, maxLength - 1).trimEnd()}…`;
 }
 
+export function isPlaceholderText(value: string): boolean {
+  const compact = value.trim().replace(/\s+/g, "");
+  return compact.length >= 8 && /^([\p{L}])\1+$/u.test(compact);
+}
+
 export function propertyMetaDescription(property: Property): string {
-  const summary = property.description.trim()
-    ? property.description
-    : `${property.operation} de ${property.category.toLowerCase()} en ${property.location}, ${property.region}.`;
+  const description = property.description
+    .split(/\r?\n+/)
+    .map((paragraph) => paragraph.trim())
+    .filter((paragraph) => paragraph && !isPlaceholderText(paragraph))
+    .join(" ");
+  const summary = description || `${property.operation} de ${property.category.toLowerCase()} en ${property.location}, ${property.region}.`;
   return shortDescription(`${summary} ${property.operation} · ${property.location}.`);
 }
 

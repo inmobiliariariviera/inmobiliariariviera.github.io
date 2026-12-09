@@ -11,13 +11,8 @@ import NotFound from "@/pages/NotFound";
 import { usePublicProperties } from "@/lib/usePublicProperties";
 import { toast } from "sonner";
 import { createWhatsAppUrl } from "@/lib/contact";
-import { propertyMetaDescription, propertyMetaImage, propertyPublicUrl, propertyShareText, PUBLIC_SITE_URL } from "@/lib/propertyMeta";
+import { isPlaceholderText, propertyMetaDescription, propertyMetaImage, propertyPublicUrl, propertyShareText, PUBLIC_SITE_URL } from "@/lib/propertyMeta";
 import { usePageMetadata } from "@/lib/usePageMetadata";
-
-const isPlaceholderText = (value: string) => {
-  const compact = value.trim().replace(/\s+/g, "");
-  return compact.length >= 8 && /^([\p{L}])\1+$/u.test(compact);
-};
 
 const technicalFactIcon = (label: string) => {
   if (label.startsWith("Superficie")) return Ruler;
