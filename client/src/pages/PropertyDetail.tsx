@@ -22,14 +22,25 @@ const technicalFactIcon = (label: string) => {
   return FileText;
 };
 
+const technicalFactTone = (label: string) => {
+  if (label === "Superficie cubierta") return "teal";
+  if (label.startsWith("Superficie")) return "blue";
+  if (label === "Ambientes") return "violet";
+  if (label === "Dormitorios") return "amber";
+  if (label === "Baños") return "rose";
+  return "green";
+};
+
 export default function PropertyDetail() {
   const { slug } = useParams();
   const { properties, loading, error } = usePublicProperties();
   const property = properties.find((item) => item.slug === (slug ?? ""));
   const [saved, setSaved] = useState(false);
+  const [descriptionExpanded, setDescriptionExpanded] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    setDescriptionExpanded(false);
   }, [slug]);
 
   const pageMetadata = useMemo(() => {
@@ -81,6 +92,8 @@ export default function PropertyDetail() {
   ];
   const descriptionParagraphs = property.description.split(/\r?\n+/).map((paragraph) => paragraph.trim()).filter((paragraph) => paragraph && !isPlaceholderText(paragraph));
   const visibleFeatures = property.features.filter((feature) => feature.trim() && !isPlaceholderText(feature));
+  const descriptionText = descriptionParagraphs.join(" ");
+  const isDescriptionLong = descriptionText.length > 260;
   const shareUrl = propertyPublicUrl(property);
   const shareText = propertyShareText(property, shareUrl);
   const inquiryUrl = createWhatsAppUrl(`Hola, me interesa consultar por ${property.title}.`);
@@ -122,46 +135,40 @@ export default function PropertyDetail() {
             <section className="detail-content-card" aria-labelledby="detail-content-heading">
               <div className="content-card-header">
                 <div className="detail-heading-copy">
-                  <span className="eyebrow">LA PROPIEDAD, EN DETALLE</span>
-                  <h2 id="detail-content-heading">Todo lo que necesitás saber</h2>
-                  <p>Descripción, puntos destacados y datos clave para evaluarla mejor.</p>
+                  <span className="detail-heading-mark" aria-hidden="true"><Sparkles size={18} /></span>
+                  <h2 id="detail-content-heading">Lo esencial</h2>
                 </div>
                 <button className="text-share" type="button" aria-label="Compartir esta propiedad" onClick={share}>
                   <Share2 size={16} aria-hidden="true" /><span>Compartir</span>
                 </button>
               </div>
-              <section className="description-block" aria-labelledby="property-description-heading">
-                <div className="detail-section-heading">
-                  <span className="detail-section-icon" aria-hidden="true"><FileText size={17} /></span>
-                  <h3 id="property-description-heading">Descripción</h3>
-                </div>
-                <div className="property-description">
-                  {descriptionParagraphs.length > 0
-                    ? descriptionParagraphs.map((paragraph, index) => <p key={`${index}-${paragraph}`}>{paragraph}</p>)
-                    : <p className="property-description-empty">La descripción todavía no está disponible. Escribinos y te contamos más sobre esta propiedad.</p>}
-                </div>
-              </section>
+              {descriptionText
+                ? <section className="description-block" aria-labelledby="property-description-heading">
+                    <div className="detail-section-heading">
+                      <span className="detail-section-icon" aria-hidden="true"><FileText size={16} /></span>
+                      <h3 id="property-description-heading">Descripción</h3>
+                    </div>
+                    <p className={`property-description${isDescriptionLong && !descriptionExpanded ? " is-collapsed" : ""}`}>{descriptionText}</p>
+                    {isDescriptionLong && <button className="description-toggle" type="button" aria-expanded={descriptionExpanded} onClick={() => setDescriptionExpanded(!descriptionExpanded)}>{descriptionExpanded ? "Ver menos" : "Leer más"}</button>}
+                  </section>
+                : <div className="description-pending" role="status"><span className="description-pending-icon" aria-hidden="true"><FileText size={15} /></span><span>Descripción no disponible</span></div>}
               {visibleFeatures.length > 0 && (
                 <section className="detail-highlights" aria-labelledby="property-highlights-heading">
                   <div className="detail-section-heading">
                     <span className="detail-section-icon detail-section-icon-highlight" aria-hidden="true"><Sparkles size={17} /></span>
-                    <h3 id="property-highlights-heading">Características destacadas</h3>
+                    <h3 id="property-highlights-heading">Lo que destaca</h3>
                   </div>
                   <div className="feature-list">{visibleFeatures.map((feature, index) => <span key={`${feature}-${index}`}><Check size={15} aria-hidden="true" /> {feature}</span>)}</div>
                 </section>
               )}
               <section className="technical-sheet" aria-labelledby="technical-sheet-heading">
                 <div className="technical-sheet-header">
-                  <div>
-                    <span className="eyebrow">DATOS CLAVE</span>
-                    <h3 id="technical-sheet-heading">Ficha técnica</h3>
-                  </div>
-                  <span className="technical-fact-count">{technicalFacts.length} {technicalFacts.length === 1 ? "dato" : "datos"}</span>
+                  <h3 id="technical-sheet-heading">Datos clave</h3>
                 </div>
                 <dl className="technical-grid">
                   {technicalFacts.map(([label, value]) => {
                     const FactIcon = technicalFactIcon(label);
-                    return <div className="technical-fact" key={label}><dt><span className="technical-fact-icon" aria-hidden="true"><FactIcon size={15} /></span>{label}</dt><dd>{value}</dd></div>;
+                    return <div className={`technical-fact technical-fact--${technicalFactTone(label)}`} key={label}><dt><span className="technical-fact-icon" aria-hidden="true"><FactIcon size={16} /></span>{label}</dt><dd>{value}</dd></div>;
                   })}
                 </dl>
               </section>
