@@ -3957,3 +3957,11 @@ html:not([data-theme="dark"]) .footer-brand-lockup:focus-visible .footer-brand s
   .app-shell:not(.admin-shell) .contact-action-youtube > svg:first-child,
   .app-shell:not(.admin-shell) .faq-section .section-heading-row > svg { animation: none !important; }
 }
+
+/* La ficha usa el fondo general del documento; no debe heredar el gradiente acotado de main. */
+html[data-theme="dark"] .app-shell.property-detail-shell .detail-page {
+  background: transparent;
+}
+html[data-theme="dark"] .app-shell.property-detail-shell .detail-page::before {
+  display: none;
+}
