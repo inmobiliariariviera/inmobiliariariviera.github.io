@@ -4,6 +4,7 @@ import AdminPinDialog from "@/components/real-estate/AdminPinDialog";
 import { Calculator, Check, CircleDollarSign, Eye, LockKeyhole, Pencil, Plus, Save, Trash2, WalletCards, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase, type PropertyRow } from "@/lib/supabase";
+import { calculateAdministration, calculateRent, calculateSale } from "@/lib/realEstateCalculator";
 
 type FinanceType = "income" | "expense" | "owner_payment" | "agency_profit" | "commission";
 type FinanceStatus = "pending" | "completed" | "voided";
@@ -19,7 +20,7 @@ export default function OperationsPanel({ properties, session, canManageFinance 
   const [finance, setFinance] = useState<FinanceRow[]>([]);
   const [currencyView, setCurrencyView] = useState<"ARS" | "USD">("ARS");
   const [draft, setDraft] = useState(emptyFinance);
-  const [calc, setCalc] = useState({ operation: "sale" as "sale" | "rent", saleValue: "", monthlyRent: "", termMonths: "", rentCommission: "5", buyerPercent: "3", iva: "21", currency: "USD" as "USD" | "ARS" });
+  const [calc, setCalc] = useState({ operation: "sale" as "sale" | "rent" | "administration", saleValue: "", monthlyRent: "", termMonths: "", collectedAmount: "", administrationScope: "de-plaza" as "de-plaza" | "otras-plazas", rentCommission: "5", buyerPercent: "3", sellerPercent: "3", iva: "21", currency: "USD" as "USD" | "ARS" });
   const [operatingExpenses, setOperatingExpenses] = useState("");
   const [usdRate, setUsdRate] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
@@ -48,23 +49,26 @@ export default function OperationsPanel({ properties, session, canManageFinance 
     if (row.status === "completed") acc[row.currency][row.type] += Number(row.amount);
     return acc;
   }, { USD: { income: 0, expense: 0, owner_payment: 0, agency_profit: 0, commission: 0 }, ARS: { income: 0, expense: 0, owner_payment: 0, agency_profit: 0, commission: 0 } } as Record<"USD" | "ARS", Record<FinanceType, number>>), [finance]);
-  const saleValue = Number(calc.saleValue) || 0;
-  const monthlyRent = Number(calc.monthlyRent) || 0;
-  const termMonths = Number(calc.termMonths) || 0;
-  const contractRentTotal = monthlyRent * termMonths;
-  const baseValue = calc.operation === "sale" ? saleValue : contractRentTotal;
-  const buyerCommissionPercent = Math.min(6, Math.max(0, Number(calc.buyerPercent) || 0));
-  const sellerCommissionPercent = 6 - buyerCommissionPercent;
-  const buyerCommission = saleValue * buyerCommissionPercent / 100;
-  const sellerCommission = saleValue * sellerCommissionPercent / 100;
-  const commissionAmount = calc.operation === "sale" ? saleValue * 0.06 : contractRentTotal * ((Number(calc.rentCommission) || 0) / 100);
-  const ivaRate = Number(calc.iva) || 0;
-  const ivaAmount = commissionAmount * ivaRate / 100;
-  const sellerIva = sellerCommission * ivaRate / 100;
-  const buyerIva = buyerCommission * ivaRate / 100;
-  const rivieraExpenses = Number(operatingExpenses) || 0;
+  const saleEstimate = calculateSale(Number(calc.saleValue), Number(calc.buyerPercent), Number(calc.sellerPercent), Number(calc.iva));
+  const rentEstimate = calculateRent(Number(calc.monthlyRent), Number(calc.termMonths), Number(calc.rentCommission), Number(calc.iva));
+  const administrationEstimate = calculateAdministration(Number(calc.collectedAmount), calc.administrationScope, Number(calc.iva));
+  const saleValue = saleEstimate.saleValue;
+  const monthlyRent = rentEstimate.initialRent;
+  const termMonths = rentEstimate.months;
+  const contractRentTotal = rentEstimate.contractBase;
+  const baseValue = calc.operation === "sale" ? saleValue : calc.operation === "rent" ? contractRentTotal : administrationEstimate.amountCollected;
+  const buyerCommissionPercent = saleEstimate.buyerRate;
+  const sellerCommissionPercent = saleEstimate.sellerRate;
+  const buyerCommission = saleEstimate.buyerCommission;
+  const sellerCommission = saleEstimate.sellerCommission;
+  const commissionAmount = calc.operation === "sale" ? saleEstimate.totalCommission : calc.operation === "rent" ? rentEstimate.commission : administrationEstimate.fee;
+  const ivaRate = calc.operation === "sale" ? saleEstimate.ivaRate : calc.operation === "rent" ? rentEstimate.ivaRate : administrationEstimate.ivaRate;
+  const ivaAmount = calc.operation === "sale" ? saleEstimate.totalIva : calc.operation === "rent" ? rentEstimate.iva : administrationEstimate.iva;
+  const sellerIva = saleEstimate.sellerIva;
+  const buyerIva = saleEstimate.buyerIva;
+  const rivieraExpenses = Math.max(0, Number(operatingExpenses) || 0);
   const agencyProfit = commissionAmount - rivieraExpenses;
-  const sellerNet = saleValue - sellerCommission - sellerIva;
+  const sellerNet = saleEstimate.sellerNet;
   const convertedBase = Number(usdRate) > 0 ? (calc.currency === "USD" ? baseValue * Number(usdRate) : baseValue / Number(usdRate)) : null;
   const verifyProfitPin = async (event: FormEvent) => {
     event.preventDefault();
@@ -157,44 +161,65 @@ export default function OperationsPanel({ properties, session, canManageFinance 
     <div className="operations-alert-grid"><article className="operations-summary-card"><span><WalletCards size={18} /></span><small>Ingresos realizados</small><strong>{money(totals.ARS.income, "ARS")}</strong><strong>{money(totals.USD.income, "USD")}</strong><p>Totales de los movimientos cargados (máximo 100 recientes); pueden no representar todo el historial.</p></article><article className="operations-summary-card operations-private-profit"><span><LockKeyhole size={18} /></span><small>Ganancia Riviera · privada</small>{profitUnlocked ? <><strong>{money(totals.ARS.agency_profit + totals.ARS.commission, "ARS")}</strong><strong>{money(totals.USD.agency_profit + totals.USD.commission, "USD")}</strong><p>Totales de los movimientos cargados (máximo 100 recientes); pueden no representar todo el historial.</p><button type="button" className="profit-lock-button" onClick={() => void lockProfit()}>Bloquear</button></> : canManageFinance ? <form className="profit-unlock-form" onSubmit={(event) => void verifyProfitPin(event)}><label htmlFor="profit-pin">Contraseña para ver este bloque</label><div><input id="profit-pin" type="password" autoComplete="current-password" required value={profitPin} onChange={(event) => setProfitPin(event.target.value)} /><button type="submit" disabled={checkingProfitPin}>{checkingProfitPin ? "Verificando…" : <><Eye size={15}/> Desbloquear</>}</button></div><p>Los demás datos de caja siguen disponibles.</p></form> : <p>Visible sólo para dueño/administrador con contraseña.</p>}</article></div>
     <div className="operations-grid"><section className="admin-panel-card">
       <div className="admin-panel-heading"><div><h2><Calculator size={19} /> Calculadora interna</h2><p>Elegí una operación y moneda. Los importes y honorarios se calculan por separado.</p></div></div>
-      <div className="calculator-mode-tabs" role="tablist" aria-label="Tipo de cálculo"><button type="button" role="tab" aria-selected={calc.operation === "sale"} className={calc.operation === "sale" ? "active" : ""} onClick={() => setCalc({ ...calc, operation: "sale" })}>Venta</button><button type="button" role="tab" aria-selected={calc.operation === "rent"} className={calc.operation === "rent" ? "active" : ""} onClick={() => setCalc({ ...calc, operation: "rent" })}>Alquiler</button></div>
+      <div className="calculator-mode-tabs" role="tablist" aria-label="Tipo de cálculo"><button type="button" role="tab" aria-selected={calc.operation === "sale"} className={calc.operation === "sale" ? "active" : ""} onClick={() => setCalc({ ...calc, operation: "sale" })}>Venta</button><button type="button" role="tab" aria-selected={calc.operation === "rent"} className={calc.operation === "rent" ? "active" : ""} onClick={() => setCalc({ ...calc, operation: "rent" })}>Alquiler</button><button type="button" role="tab" aria-selected={calc.operation === "administration"} className={calc.operation === "administration" ? "active" : ""} onClick={() => setCalc({ ...calc, operation: "administration" })}>Administración</button></div>
       <div className="operations-calculator-grid">
         <label>Moneda de cálculo<select value={calc.currency} onChange={(e) => setCalc({ ...calc, currency: e.target.value as "USD" | "ARS" })}><option value="ARS">Pesos argentinos (ARS)</option><option value="USD">Dólares (USD)</option></select></label>
-        <label>Cotización actual · ARS por 1 USD<input type="number" min="0.01" step="0.01" inputMode="decimal" placeholder="Ingresá la cotización vigente" value={usdRate} onChange={(e) => setUsdRate(e.target.value)} /></label>
         {calc.operation === "sale" ? <>
           <label>Precio de venta del inmueble<input type="number" min="0" step="0.01" inputMode="decimal" value={calc.saleValue} onChange={(e) => setCalc({ ...calc, saleValue: e.target.value })} /></label>
-          <label>Comisión a cargo del comprador (%)<input type="number" min="0" max="6" step="0.1" inputMode="decimal" value={calc.buyerPercent} onChange={(e) => setCalc({ ...calc, buyerPercent: e.target.value })} /></label>
+          <label>Honorarios del comprador (%)<input type="number" min="0" step="0.1" inputMode="decimal" value={calc.buyerPercent} onChange={(e) => setCalc({ ...calc, buyerPercent: e.target.value })} /></label>
+          <label>Honorarios del vendedor (%)<input type="number" min="0" step="0.1" inputMode="decimal" value={calc.sellerPercent} onChange={(e) => setCalc({ ...calc, sellerPercent: e.target.value })} /></label>
           <label>IVA estimado sobre honorarios (%)<input type="number" min="0" max="100" step="0.1" inputMode="decimal" value={calc.iva} onChange={(e) => setCalc({ ...calc, iva: e.target.value })} /></label>
-        </> : <>
+        </> : calc.operation === "rent" ? <>
           <label>Alquiler mensual inicial<input type="number" min="0" step="0.01" inputMode="decimal" value={calc.monthlyRent} onChange={(e) => setCalc({ ...calc, monthlyRent: e.target.value })} /></label>
           <label>Duración del contrato (meses)<input type="number" min="1" step="1" inputMode="numeric" value={calc.termMonths} onChange={(e) => setCalc({ ...calc, termMonths: e.target.value })} /></label>
-          <label>Comisión de referencia sobre el contrato (%)<input type="number" min="0" max="100" step="0.1" inputMode="decimal" value={calc.rentCommission} onChange={(e) => setCalc({ ...calc, rentCommission: e.target.value })} /></label>
+          <label>Honorarios acordados sobre el contrato (%)<input type="number" min="0" step="0.1" inputMode="decimal" value={calc.rentCommission} onChange={(e) => setCalc({ ...calc, rentCommission: e.target.value })} /></label>
+          <label>IVA estimado sobre honorarios (%)<input type="number" min="0" max="100" step="0.1" inputMode="decimal" value={calc.iva} onChange={(e) => setCalc({ ...calc, iva: e.target.value })} /></label>
+        </> : <>
+          <label>Monto recaudado en el período<input type="number" min="0" step="0.01" inputMode="decimal" value={calc.collectedAmount} onChange={(e) => setCalc({ ...calc, collectedAmount: e.target.value })} /></label>
+          <label>Tipo de plaza<select value={calc.administrationScope} onChange={(e) => setCalc({ ...calc, administrationScope: e.target.value as "de-plaza" | "otras-plazas" })}><option value="de-plaza">De plaza · 10%</option><option value="otras-plazas">De otras plazas · 15%</option></select></label>
           <label>IVA estimado sobre honorarios (%)<input type="number" min="0" max="100" step="0.1" inputMode="decimal" value={calc.iva} onChange={(e) => setCalc({ ...calc, iva: e.target.value })} /></label>
         </>}
-        <label>Gastos operativos Riviera (para ganancia neta)<input type="number" min="0" step="0.01" inputMode="decimal" value={operatingExpenses} onChange={(e) => setOperatingExpenses(e.target.value)} /></label>
       </div>
-      <div className="calculator-result-grid">
+      <div className="calculator-result-grid" aria-live="polite">
         {calc.operation === "sale" ? <>
           <span>Precio de venta<strong>{money(saleValue, calc.currency)}</strong></span>
-          <span>Comisión total Riviera · 6%<strong>{money(commissionAmount, calc.currency)}</strong></span>
-          <span>Parte vendedor · {sellerCommissionPercent.toLocaleString("es-AR")}%<strong>{money(sellerCommission, calc.currency)}</strong></span>
-          <span>Parte comprador · {buyerCommissionPercent.toLocaleString("es-AR")}%<strong>{money(buyerCommission, calc.currency)}</strong></span>
+          <span>Comprador · {buyerCommissionPercent.toLocaleString("es-AR")}% + IVA<strong>{money(buyerCommission + buyerIva, calc.currency)}</strong><small>{money(buyerCommission, calc.currency)} honorarios + {money(buyerIva, calc.currency)} IVA</small></span>
+          <span>Vendedor · {sellerCommissionPercent.toLocaleString("es-AR")}% + IVA<strong>{money(sellerCommission + sellerIva, calc.currency)}</strong><small>{money(sellerCommission, calc.currency)} honorarios + {money(sellerIva, calc.currency)} IVA</small></span>
+          <span>Honorarios totales · antes de IVA<strong>{money(commissionAmount, calc.currency)}</strong></span>
+          <span>IVA total estimado · {ivaRate}%<strong>{money(ivaAmount, calc.currency)}</strong></span>
+          <span>Neto vendedor tras honorarios e IVA<strong>{money(sellerNet, calc.currency)}</strong><small>No descuenta otros impuestos ni gastos de la operación.</small></span>
+        </> : calc.operation === "rent" ? <>
+          <span>Canon mensual inicial<strong>{money(monthlyRent, calc.currency)}</strong></span>
+          <span>Base estimada · canon inicial × {termMonths} meses<strong>{money(contractRentTotal, calc.currency)}</strong></span>
+          <span>Honorarios · {rentEstimate.commissionRate}% del contrato<strong>{money(commissionAmount, calc.currency)}</strong></span>
           <span>IVA estimado · {ivaRate}%<strong>{money(ivaAmount, calc.currency)}</strong></span>
-          <span>Neto estimado para vendedor<strong>{money(sellerNet, calc.currency)}</strong></span>
-          <span>Total honorarios + IVA comprador<strong>{money(buyerCommission + buyerIva, calc.currency)}</strong></span>
-          <span>Total honorarios + IVA vendedor<strong>{money(sellerCommission + sellerIva, calc.currency)}</strong></span>
+          <span>Total honorarios + IVA · según acuerdo<strong>{money(commissionAmount + ivaAmount, calc.currency)}</strong></span>
         </> : <>
-          <span>Total estimado de alquileres · canon inicial × meses<strong>{money(contractRentTotal, calc.currency)}</strong></span>
-          <span>Honorarios de referencia · {calc.rentCommission || 0}% del contrato<strong>{money(commissionAmount, calc.currency)}</strong></span>
+          <span>Monto recaudado<strong>{money(administrationEstimate.amountCollected, calc.currency)}</strong></span>
+          <span>Administración · {administrationEstimate.managementRate}% {calc.administrationScope === "de-plaza" ? "de plaza" : "de otras plazas"}<strong>{money(administrationEstimate.fee, calc.currency)}</strong><small>Base legal: monto recaudado en el período.</small></span>
           <span>IVA estimado · {ivaRate}%<strong>{money(ivaAmount, calc.currency)}</strong></span>
-          <span>Total honorarios + IVA · referencia locatario<strong>{money(commissionAmount + ivaAmount, calc.currency)}</strong></span>
-          <span>Alquileres brutos del locador · sin actualizaciones<strong>{money(contractRentTotal, calc.currency)}</strong></span>
+          <span>Total administración + IVA estimado<strong>{money(administrationEstimate.total, calc.currency)}</strong></span>
         </>}
-        <span>Ganancia neta estimada Riviera · privada<strong>{profitUnlocked ? money(agencyProfit, calc.currency) : "••••••"}</strong></span>
+        {profitUnlocked && <span>Ganancia Riviera · honorarios menos gastos<strong>{money(agencyProfit, calc.currency)}</strong></span>}
       </div>
-      {convertedBase !== null && <p className="finance-conversion">Equivalencia de la base: <strong>{money(baseValue, calc.currency)}</strong> ≈ <strong>{money(convertedBase, calc.currency === "USD" ? "ARS" : "USD")}</strong> · Cotización: 1 USD = {money(Number(usdRate), "ARS")}</p>}
-      {calc.operation === "sale" ? <small className="admin-subline">Venta: comisión total Riviera fijada en 6% del precio. La distribución inicial es 3% por parte; el campo del comprador permite mover la distribución y el porcentaje del vendedor completa el 6%. La escala supletoria cordobesa indica 3% a cada parte cuando no hay acuerdo. IVA aparte y editable.</small> : <small className="admin-subline">Alquiler: referencia de Córdoba de 5% del monto total del contrato a cargo del locatario sólo a falta de acuerdo; los honorarios se pactan libremente. La comisión se calcula sobre canon inicial × meses, sin aumentos futuros. Podés ajustar el porcentaje al acuerdo real. IVA aparte y editable.</small>}
-      <small className="admin-subline">La ganancia privada estima honorarios base menos gastos operativos Riviera; el IVA se muestra aparte. Verificá el acuerdo firmado y el tratamiento fiscal con el profesional correspondiente. <a href="https://cpicordoba.org.ar/wp-content/uploads/2025/04/Ley-9445-CPI.pdf" target="_blank" rel="noreferrer">Ley 9445 de Córdoba · arts. 24–25</a>.</small>
+      {profitUnlocked && <div className="calculator-private-input"><label htmlFor="riviera-operating-expenses">Gastos operativos Riviera</label><input id="riviera-operating-expenses" type="number" min="0" step="0.01" inputMode="decimal" value={operatingExpenses} onChange={(e) => setOperatingExpenses(e.target.value)} /><small>Se restan de los honorarios antes de IVA para estimar la ganancia privada.</small></div>}
+      <details className="calculator-conversion">
+        <summary>Conversión de moneda opcional</summary>
+        <div className="calculator-conversion-body"><label>Cotización · ARS por 1 USD<input type="number" min="0.01" step="0.01" inputMode="decimal" placeholder="Ingresá la cotización vigente" value={usdRate} onChange={(e) => setUsdRate(e.target.value)} /></label>
+          {convertedBase !== null && <p>Equivalencia de la base: <strong>{money(baseValue, calc.currency)}</strong> ≈ <strong>{money(convertedBase, calc.currency === "USD" ? "ARS" : "USD")}</strong> · 1 USD = {money(Number(usdRate), "ARS")}</p>}
+        </div>
+      </details>
+      <details className="calculator-cheat-sheet">
+        <summary>Machete rápido · fórmulas clave</summary>
+        <div className="calculator-cheat-grid">
+          <article><strong>Venta</strong><p>Honorarios comprador = precio × % comprador ÷ 100.</p><p>Honorarios vendedor = precio × % vendedor ÷ 100.</p><p>Importes independientes: no se fuerza un total de 6%.</p></article>
+          <article><strong>Alquiler</strong><p>Base estimada = canon mensual inicial × meses.</p><p>Honorarios = base × % acordado ÷ 100.</p><p>Es una estimación simple; no incluye aumentos futuros.</p></article>
+          <article><strong>Administración</strong><p>De plaza: 10% de lo recaudado.</p><p>De otras plazas: 15% de lo recaudado.</p><p>Es una modalidad distinta del honorario de locación por contrato.</p></article>
+          <article><strong>IVA y ganancia Riviera</strong><p>IVA = honorarios × alícuota ÷ 100.</p><p>Ganancia estimada = honorarios − gastos operativos.</p><p>El IVA general del 21% es editable; la aplicación concreta puede variar.</p></article>
+        </div>
+        <p className="calculator-law-note">Honorarios pactados libremente; a falta de acuerdo, aplica la escala del art. 25. Incluye 3% por parte en compraventa, 5% del contrato de locación urbana a cargo del locatario y, para administración, 10% “de plaza” o 15% “de otras plazas” sobre lo recaudado. La administración no reemplaza el honorario por contrato de alquiler. <a href="https://cpicordoba.org.ar/wp-content/uploads/2025/04/Ley-9445-CPI.pdf" target="_blank" rel="noreferrer">Ley 9.445, arts. 24–25(e)</a>. <a href="https://www.argentina.gob.ar/normativa/nacional/norma-42701/actualizacion" target="_blank" rel="noreferrer">Ley de IVA, art. 28</a>.</p>
+      </details>
+      <small className="admin-subline">Estimación orientativa: verificá el acuerdo firmado, la normativa aplicable y el tratamiento fiscal con el profesional correspondiente.</small>
     </section>
     <section className="admin-panel-card"><div className="admin-panel-heading"><div><h2><Plus size={19} /> Registrar movimiento</h2><p>Los cambios quedan auditados y se marcan por color.</p></div></div><form className="operations-finance-form" onSubmit={addFinance}><select aria-label="Tipo de movimiento" value={draft.type} onChange={(e) => setDraft({ ...draft, type: e.target.value as FinanceType })}>{Object.entries(typeNames).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select><input required placeholder="Descripción" value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} /><input required type="number" min="0" step="0.01" placeholder="Importe" value={draft.amount} onChange={(e) => setDraft({ ...draft, amount: e.target.value })} /><select aria-label="Moneda" value={draft.currency} onChange={(e) => setDraft({ ...draft, currency: e.target.value as "USD" | "ARS" })}><option>USD</option><option>ARS</option></select><select aria-label="Propiedad asociada" value={draft.property_id} onChange={(e) => setDraft({ ...draft, property_id: e.target.value })}><option value="">Sin propiedad</option>{properties.map((property) => <option key={property.id} value={property.id}>{property.title}</option>)}</select><button className="admin-primary-button" type="submit" disabled={!canManageFinance || saving}><Save size={15} /> Registrar</button></form></section></div>
     <section className="admin-panel-card"><div className="admin-panel-heading"><div><h2>Movimientos y pagos</h2><p>Ingresos, salidas, pagos a dueños y ganancia de la inmobiliaria, separados por moneda.</p></div><span className="admin-count-pill">{finance.length} registros recientes</span></div><div className="finance-currency-tabs" role="tablist" aria-label="Moneda de movimientos"><button type="button" role="tab" aria-selected={currencyView === "ARS"} className={currencyView === "ARS" ? "active" : ""} onClick={() => setCurrencyView("ARS")}>Pesos argentinos · ARS <span>{finance.filter((row) => row.currency === "ARS").length}</span></button><button type="button" role="tab" aria-selected={currencyView === "USD"} className={currencyView === "USD" ? "active" : ""} onClick={() => setCurrencyView("USD")}>Dólares · USD <span>{finance.filter((row) => row.currency === "USD").length}</span></button></div>

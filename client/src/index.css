@@ -1408,10 +1408,27 @@ html[data-theme="dark"] .review-form input, html[data-theme="dark"] .review-form
 .operations-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 18px; }
 .operations-calculator-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
 .operations-calculator-grid label { display: grid; gap: 5px; color: #596579; font-size: 12px; font-weight: 700; }
-.operations-calculator-grid input { min-height: 38px; padding: 0 10px; border: 1px solid #dbe2ec; border-radius: 8px; }
+.operations-calculator-grid input, .operations-calculator-grid select { min-width: 0; width: 100%; min-height: 38px; padding: 0 10px; border: 1px solid #dbe2ec; border-radius: 8px; background: #fff; color: #263247; }
 .calculator-result-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-top: 14px; }
-.calculator-result-grid span { padding: 10px; border-radius: 9px; background: #f3f5fb; color: #637087; font-size: 10px; }
-.calculator-result-grid strong { display: block; margin-top: 4px; color: #1d2c83; font-size: 14px; }
+.calculator-result-grid span { padding: 10px; border-radius: 9px; background: #f3f5fb; color: #637087; font-size: 12px; }
+.calculator-result-grid strong { display: block; margin-top: 4px; color: #1d2c83; font-size: 15px; }
+.calculator-result-grid small { display: block; margin-top: 4px; color: #737f91; font-size: 11px; line-height: 1.45; }
+.calculator-private-input { display: grid; gap: 6px; margin-top: 12px; padding: 12px; border: 1px solid #dbe2ec; border-radius: 10px; background: #f8f9fc; }
+.calculator-private-input label { color: #4d5b70; font-size: 12px; font-weight: 700; }
+.calculator-private-input input, .calculator-conversion-body input { min-width: 0; min-height: 38px; padding: 0 10px; border: 1px solid #dbe2ec; border-radius: 8px; background: #fff; color: #263247; }
+.calculator-private-input small { color: #6b7789; font-size: 11px; }
+.calculator-conversion, .calculator-cheat-sheet { margin-top: 12px; border: 1px solid #dbe2ec; border-radius: 10px; background: #f8f9fc; color: #48566b; }
+.calculator-conversion summary, .calculator-cheat-sheet summary { padding: 12px 14px; color: #263a7f; font-size: 13px; font-weight: 750; cursor: pointer; }
+.calculator-conversion[open] summary, .calculator-cheat-sheet[open] summary { border-bottom: 1px solid #e1e6ee; }
+.calculator-conversion-body { display: grid; gap: 10px; padding: 12px 14px; }
+.calculator-conversion-body label { display: grid; max-width: 300px; gap: 5px; color: #596579; font-size: 12px; font-weight: 700; }
+.calculator-conversion-body p { margin: 0; color: #596579; font-size: 12px; line-height: 1.5; }
+.calculator-cheat-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; padding: 12px 14px 4px; }
+.calculator-cheat-grid article { padding: 10px; border-radius: 8px; background: #fff; }
+.calculator-cheat-grid article strong { color: #263a7f; font-size: 13px; }
+.calculator-cheat-grid p { margin: 6px 0 0; color: #5c687b; font-size: 13px; line-height: 1.55; }
+.calculator-law-note { margin: 8px 14px 14px; color: #687488; font-size: 12px; line-height: 1.55; }
+.calculator-law-note a { color: #263a7f; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .operations-finance-form { display: grid; grid-template-columns: 1fr 1.5fr 1fr 75px; gap: 8px; }
 .operations-finance-form input, .operations-finance-form select { min-width: 0; min-height: 38px; padding: 0 9px; border: 1px solid #dbe2ec; border-radius: 8px; background: #fff; }
 .finance-status { display: inline-flex; min-height: 26px; align-items: center; padding: 0 9px; border-radius: 999px; font-size: 10px; font-weight: 800; }
@@ -1419,7 +1436,7 @@ html[data-theme="dark"] .review-form input, html[data-theme="dark"] .review-form
 .finance-completed { background: #dcf6e6; color: #1d7546; }
 .finance-voided { background: #f8dddd; color: #9a3e3e; }
 @media (max-width: 900px) { .operations-grid { grid-template-columns: 1fr; } }
-@media (max-width: 650px) { .operations-alert-grid { grid-template-columns: 1fr; } .operations-finance-form { grid-template-columns: 1fr 1fr; } .calculator-result-grid { grid-template-columns: 1fr; } }
+@media (max-width: 650px) { .operations-alert-grid { grid-template-columns: 1fr; } .operations-finance-form { grid-template-columns: 1fr 1fr; } .operations-calculator-grid, .calculator-result-grid, .calculator-cheat-grid { grid-template-columns: 1fr; } }
 .faq-section { max-width: 1120px; margin: 0 auto; padding: 64px 24px 20px; }
 .faq-section .section-heading-row > svg { color: #5267b0; }
 .faq-list { display: grid; gap: 8px; max-width: 860px; }
@@ -1447,7 +1464,13 @@ html[data-theme="dark"] .review-form input, html[data-theme="dark"] .review-form
 @media (max-width: 600px) { .property-live-preview { grid-template-columns: 1fr; } .property-live-preview > .admin-eyebrow { grid-column: auto; } .property-live-preview img, .property-live-preview-empty { width: 100%; height: 170px; } }
 html[data-theme="dark"] .operations-summary-card, html[data-theme="dark"] .property-live-preview { border-color: #303949; background: #171e29; }
 html[data-theme="dark"] .operations-summary-card strong, html[data-theme="dark"] .property-live-preview h4 { color: #eef2fb; }
-html[data-theme="dark"] .operations-calculator-grid input, html[data-theme="dark"] .operations-finance-form input, html[data-theme="dark"] .operations-finance-form select { border-color: #3a4557; background: #10151e; color: #edf1f8; }
+html[data-theme="dark"] .operations-calculator-grid input, html[data-theme="dark"] .operations-calculator-grid select, html[data-theme="dark"] .operations-finance-form input, html[data-theme="dark"] .operations-finance-form select { border-color: #3a4557; background: #10151e; color: #edf1f8; }
+html[data-theme="dark"] .calculator-result-grid span, html[data-theme="dark"] .calculator-private-input, html[data-theme="dark"] .calculator-conversion, html[data-theme="dark"] .calculator-cheat-sheet { border-color: #303949; background: #171e29; color: #b9c4d5; }
+html[data-theme="dark"] .calculator-result-grid strong, html[data-theme="dark"] .calculator-conversion summary, html[data-theme="dark"] .calculator-cheat-sheet summary, html[data-theme="dark"] .calculator-cheat-grid article strong, html[data-theme="dark"] .calculator-law-note a { color: #aab8ff; }
+html[data-theme="dark"] .calculator-result-grid small, html[data-theme="dark"] .calculator-private-input small, html[data-theme="dark"] .calculator-private-input label, html[data-theme="dark"] .calculator-conversion-body label, html[data-theme="dark"] .calculator-conversion-body p, html[data-theme="dark"] .calculator-cheat-grid p, html[data-theme="dark"] .calculator-law-note { color: #aeb9ca; }
+html[data-theme="dark"] .calculator-private-input input, html[data-theme="dark"] .calculator-conversion-body input { border-color: #3a4557; background: #10151e; color: #edf1f8; }
+html[data-theme="dark"] .calculator-cheat-grid article { background: #202938; }
+html[data-theme="dark"] .calculator-conversion[open] summary, html[data-theme="dark"] .calculator-cheat-sheet[open] summary { border-bottom-color: #303949; }
 html[data-theme="dark"] .faq-item { border-color: #303949; background: #171e29; }
 html[data-theme="dark"] .faq-item button { color: #edf1f8; }
 html[data-theme="dark"] .faq-item p { color: #aeb9ca; }
@@ -1769,6 +1792,7 @@ html[data-theme="dark"] .team-invite-form input, html[data-theme="dark"] .team-i
 .calculator-mode-tabs button:hover { background: #e7edf6; }
 .calculator-mode-tabs button.active { background: #fff; color: #173e6d; box-shadow: 0 1px 5px #1d3c5d20; }
 .calculator-mode-tabs button:focus-visible { outline: 3px solid #4a91d8; outline-offset: 2px; }
+@media (max-width: 480px) { .calculator-mode-tabs { gap: 4px; } .calculator-mode-tabs button { font-size: clamp(10px, 3.4vw, 13px); } }
 .admin-subline a { color: #1764a0; text-decoration: underline; text-underline-offset: 2px; }
 
 
@@ -4612,6 +4636,45 @@ html[data-theme="dark"] .crm-schedule-button { border-color: #40568e; background
 html[data-theme="dark"] .crm-schedule-button:hover { border-color: #647bc0; background: #2b3a60; }
 html[data-theme="dark"] .admin-shell .admin-panel-card { border-color: #2e3b52; box-shadow: 0 10px 28px rgba(0,0,0,.13); }
 html[data-theme="dark"] .admin-shell .admin-panel-card:hover { border-color: #40537a; box-shadow: 0 14px 32px rgba(0,0,0,.2); }
+/* Legibilidad reforzada para lectura y uso táctil del panel administrativo. */
+.admin-shell { font-size: 16px; }
+.admin-shell .admin-nav-item { min-height: 46px; font-size: 15px; }
+.admin-shell .admin-sidebar-heading strong { font-size: 16px; }
+.admin-shell .admin-sidebar-heading small, .admin-shell .admin-sidebar-bottom, .admin-shell .admin-sidebar-bottom button { font-size: 13px; }
+.admin-shell .admin-topbar h1 { font-size: clamp(24px, 2vw, 32px); }
+.admin-shell .admin-panel-heading h2 { font-size: 20px; }
+.admin-shell .admin-panel-heading p, .admin-shell .admin-welcome { font-size: 15px; }
+.admin-shell .admin-eyebrow { font-size: 12px; }
+.admin-shell .admin-refresh, .admin-shell .admin-secondary-button, .admin-shell .admin-primary-button, .admin-shell .admin-text-button { font-size: 14px; }
+.admin-shell .admin-count-pill, .admin-shell .admin-metric-card > small, .admin-shell .admin-metric-card > span:last-child { font-size: 13px; }
+.admin-shell .admin-table { font-size: 14px; }
+.admin-shell .admin-table th { font-size: 13px; }
+.admin-shell .admin-table td { font-size: 14px; }
+.admin-shell .admin-table small, .admin-shell .admin-property-cell small, .admin-shell .overview-list-row small, .admin-shell .admin-subline, .admin-shell .admin-contact-details, .admin-shell .admin-message, .admin-shell .finance-list-note, .admin-shell .admin-metric-note { font-size: 13px; }
+.admin-shell .admin-property-cell strong, .admin-shell .admin-task-copy > strong { font-size: 15px; }
+.admin-shell .lead-stage-pill, .admin-shell .task-mini, .admin-shell .status-select, .admin-shell .admin-search input { font-size: 14px; }
+.admin-shell .admin-form-grid label, .admin-shell .admin-task-form label, .admin-shell .team-invite-form label { font-size: 14px; }
+.admin-shell .admin-form-grid label small, .admin-shell .admin-task-copy small, .admin-shell .task-date, .admin-shell .audit-actor { font-size: 13px; }
+.admin-shell .admin-form-grid input, .admin-shell .admin-form-grid select, .admin-shell .admin-form-grid textarea, .admin-shell .admin-task-form input, .admin-shell .admin-task-form select, .admin-shell .admin-task-form textarea, .admin-shell .admin-inline-form input, .admin-shell .team-invite-form input, .admin-shell .team-invite-form select, .admin-shell .team-invite-form textarea { min-height: 44px; font-size: 16px; }
+.admin-shell .admin-task-copy p, .admin-shell .admin-audit-event summary, .admin-shell .admin-empty p, .admin-shell .team-security-note, .admin-shell .role-permission-card p { font-size: 14px; }
+.admin-shell .admin-empty strong, .admin-shell .admin-login-card > p { font-size: 15px; }
+.admin-shell .admin-login-card form label { font-size: 14px; }
+.admin-shell .admin-login-card form input { min-height: 46px; font-size: 16px; }
+.admin-shell .admin-login-card > small { font-size: 13px; }
+.admin-shell .role-badge, .admin-shell .admin-toolbar, .admin-shell .admin-toolbar-meta, .admin-shell .finance-bulk-toolbar, .admin-shell .finance-currency-tabs button { font-size: 14px; }
+.admin-shell .finance-delete-all, .admin-shell .finance-edit-button, .admin-shell .admin-inline-form > strong { font-size: 13px; }
+.admin-shell .finance-status { font-size: 12px; }
+.admin-shell .crm-summary-strip > span, .admin-shell .crm-filter, .admin-shell .crm-results-caption, .admin-shell .crm-assignee-name, .admin-shell .crm-next-step, .admin-shell .crm-no-next-step { font-size: 13px; }
+.admin-shell .crm-summary-strip strong { font-size: 14px; }
+.admin-shell .crm-filter select, .admin-shell .crm-assignee-select { min-height: 42px; font-size: 14px; }
+.admin-shell .crm-view-toggle button, .admin-shell .crm-schedule-button { font-size: 13px; }
+.admin-shell .crm-contact-actions a, .admin-shell .crm-tags span, .admin-shell .crm-next-step small { font-size: 12px; }
+.admin-shell .admin-panel-card { color: #27364a; }
+html[data-theme="dark"] .admin-shell .admin-panel-card { color: #e7edf7; }
+html[data-theme="dark"] .admin-shell .admin-subline, html[data-theme="dark"] .admin-shell .admin-panel-heading p, html[data-theme="dark"] .admin-shell .admin-table small, html[data-theme="dark"] .admin-shell .admin-property-cell small, html[data-theme="dark"] .admin-shell .overview-list-row small, html[data-theme="dark"] .admin-shell .admin-task-copy p, html[data-theme="dark"] .admin-shell .admin-task-copy small, html[data-theme="dark"] .admin-shell .admin-message, html[data-theme="dark"] .admin-shell .finance-list-note { color: #c2cede; }
+html[data-theme="dark"] .admin-shell .calculator-result-grid span { border: 1px solid #36445b; background: #202a39; color: #d5deeb; }
+html[data-theme="dark"] .admin-shell .calculator-result-grid strong { color: #cbd5ff; }
+html[data-theme="dark"] .admin-shell .calculator-result-grid small { color: #b8c5d8; }
 @media (max-width: 980px) { .crm-toolbar { grid-template-columns: minmax(0,1fr) 130px 130px; } .crm-view-toggle { grid-column: 1 / -1; justify-self: end; } }
 @media (max-width: 650px) { .crm-heading { align-items: flex-start; flex-direction: column; } .crm-heading-actions { width: 100%; justify-content: space-between; } .crm-toolbar { grid-template-columns: minmax(0,1fr) minmax(110px,.7fr); } .crm-search { grid-column: 1 / -1; } .crm-view-toggle { grid-column: 1 / -1; justify-self: stretch; } .crm-view-toggle button { flex: 1; } .crm-contact-form-expanded { grid-template-columns: minmax(0,1fr); } .crm-contact-form-expanded > * { grid-column: 1 / -1; } .crm-summary-strip { gap: 6px; } .crm-summary-strip > span { flex: 1 1 auto; } .crm-row-actions { align-items: flex-start; flex-direction: column; } }
 @media (prefers-reduced-motion: reduce) { .admin-header::after { animation: none !important; } .crm-view-toggle button,.crm-contact-actions a,.crm-schedule-button { transition: none !important; } }
@@ -4623,3 +4686,66 @@ html[data-theme="dark"] .admin-shell .admin-panel-card:hover { border-color: #40
 .admin-header .admin-header-brand { gap: 12px; }
 @media (max-width: 650px) { .admin-header .admin-header-brand { gap: 6px; } }
 @media (prefers-reduced-motion: reduce) { .admin-header .brand-mark > img { animation: none !important; } }
+
+
+/* Contraste explícito para los resultados de la calculadora interna en ambos temas. */
+.admin-shell .admin-operations-page .calculator-result-grid > span {
+  display: block;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #d9e0ee;
+  border-radius: 10px;
+  background: #f4f6fc !important;
+  color: #42506a !important;
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.admin-shell .admin-operations-page .calculator-result-grid > span strong {
+  display: block;
+  margin-top: 5px;
+  color: #24388d !important;
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.admin-shell .admin-operations-page .calculator-result-grid > span small {
+  display: block;
+  margin-top: 5px;
+  color: #59677d !important;
+  font-size: 11px;
+  line-height: 1.45;
+}
+html[data-theme="dark"] .admin-shell .admin-operations-page .calculator-result-grid > span {
+  border-color: #3b4960 !important;
+  background: #202a39 !important;
+  color: #e2e8f2 !important;
+}
+html[data-theme="dark"] .admin-shell .admin-operations-page .calculator-result-grid > span strong {
+  color: #d2dcff !important;
+}
+html[data-theme="dark"] .admin-shell .admin-operations-page .calculator-result-grid > span small {
+  color: #c0cadd !important;
+}
+
+/* El rótulo secundario del logo mantiene la misma escala que el header público/clientes. */
+.admin-header .brand-text small {
+  font-size: 10px;
+  letter-spacing: .12em;
+}
+@media (max-width: 650px) {
+  .admin-header .brand-text small {
+    font-size: 9px;
+    letter-spacing: .07em;
+  }
+}
+@media (max-width: 420px) {
+  .admin-header .brand-text small {
+    font-size: 7px;
+    letter-spacing: .04em;
+  }
+}
