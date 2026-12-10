@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
 import {
-  AlertTriangle, ArrowLeft, BadgeCheck, Bell, Building2, CalendarClock, Check, CheckCircle2, ExternalLink,
+  AlertTriangle, ArrowDown, ArrowLeft, ArrowUp, BadgeCheck, Bell, Building2, CalendarClock, Check, CheckCircle2, ChevronLeft, ChevronRight, ExternalLink,
   ClipboardList, Clock3, DollarSign, FileClock, Home, LoaderCircle, LogOut, Mail,
   MapPin, Moon, Pencil, Phone, Plus, RefreshCw, Save, Search, ShieldCheck, Sun, Trash2, UploadCloud,
   Star, Users, WalletCards, X, GripVertical,
@@ -82,8 +82,12 @@ export default function Admin() {
   const [tab, setTab] = useState<Tab>("overview");
   const [session, setSession] = useState<Session | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [profileError, setProfileError] = useState<string | null>(null);
   const [profile, setProfile] = useState<{ role: string; full_name: string | null } | null>(null);
   const [dataLoading, setDataLoading] = useState(false);
+  const [hasLoadedWorkspace, setHasLoadedWorkspace] = useState(false);
+  const [workspaceError, setWorkspaceError] = useState<string | null>(null);
   const [properties, setProperties] = useState<PropertyRow[]>([]);
   const [signedImageUrls, setSignedImageUrls] = useState<Record<string, string>>({});
   const [leads, setLeads] = useState<LeadRow[]>([]);
@@ -119,12 +123,32 @@ export default function Admin() {
 
   useEffect(() => {
     let active = true;
-    if (!supabase || !session) { setProfile(null); return; }
-    supabase.from("profiles").select("role, full_name").eq("id", session.user.id).maybeSingle().then(({ data, error }) => {
-      if (!active) return;
-      if (error) { toast.error(`No se pudo verificar el rol: ${error.message}`); setProfile(null); return; }
-      setProfile(data as { role: string; full_name: string | null } | null);
-    });
+    if (!supabase || !session) {
+      setProfile(null);
+      setProfileLoading(false);
+      setProfileError(null);
+      return;
+    }
+    setProfileLoading(true);
+    setProfileError(null);
+    void (async () => {
+      try {
+        const { data, error } = await supabase.from("profiles").select("role, full_name").eq("id", session.user.id).maybeSingle();
+        if (!active) return;
+        if (error) {
+          setProfile(null);
+          setProfileError(error.message);
+          return;
+        }
+        setProfile(data as { role: string; full_name: string | null } | null);
+      } catch (error) {
+        if (!active) return;
+        setProfile(null);
+        setProfileError(error instanceof Error ? error.message : "No se pudo verificar el rol de esta cuenta.");
+      } finally {
+        if (active) setProfileLoading(false);
+      }
+    })();
     return () => { active = false; };
   }, [session]);
 
@@ -132,35 +156,51 @@ export default function Admin() {
     const client = supabase;
     if (!client) return;
     setDataLoading(true);
-    const [propertyResult, leadResult, taskResult, reviewResult] = await Promise.all([
-      client.from("properties").select("*").order("updated_at", { ascending: false }),
-      client.from("leads").select("*").order("created_at", { ascending: false }),
-      client.from("follow_ups").select("*").order("due_at", { ascending: true }),
-      client.from("reviews").select("*").order("created_at", { ascending: false }),
-    ]);
-    const err = propertyResult.error || leadResult.error || taskResult.error || reviewResult.error;
-    if (err) toast.error(`No se pudieron cargar algunos datos: ${err.message}`);
-    const propertyRows = (propertyResult.data ?? []) as PropertyRow[];
-    const privatePaths = [...new Set(propertyRows.flatMap((row) => (row.images ?? []).map(imageObjectPath).filter((path): path is string => Boolean(path))))];
-    const signedEntries = await Promise.all(privatePaths.map(async (path) => {
-      const { data } = await client.storage.from("property-images").createSignedUrl(path, 1800);
-      return data?.signedUrl ? [path, data.signedUrl] as const : null;
-    }));
-    setSignedImageUrls(Object.fromEntries(signedEntries.filter((entry): entry is readonly [string, string] => entry !== null)));
-    setProperties(propertyRows);
-    setLeads((leadResult.data ?? []) as LeadRow[]);
-    setFollowUps((taskResult.data ?? []) as FollowUpRow[]);
-    setReviews((reviewResult.data ?? []) as ReviewRow[]);
-    if (profile && ["owner", "admin"].includes(profile.role)) {
-      const [auditResult, teamResult] = await Promise.all([
-        client.from("audit_logs").select("*").order("created_at", { ascending: false }).limit(100),
-        client.from("profiles").select("id, email, full_name, role, created_at").order("created_at", { ascending: true }),
+    setWorkspaceError(null);
+    try {
+      const [propertyResult, leadResult, taskResult, reviewResult] = await Promise.all([
+        client.from("properties").select("*").order("updated_at", { ascending: false }),
+        client.from("leads").select("*").order("created_at", { ascending: false }),
+        client.from("follow_ups").select("*").order("due_at", { ascending: true }),
+        client.from("reviews").select("*").order("created_at", { ascending: false }),
       ]);
-      if (auditResult.error || teamResult.error) toast.error(`No se pudieron cargar auditoría/equipo: ${(auditResult.error || teamResult.error)?.message}`);
-      setAudit((auditResult.data ?? []) as AuditRow[]);
-      setTeam((teamResult.data ?? []) as TeamRow[]);
-    } else { setAudit([]); setTeam([]); }
-    setDataLoading(false);
+      const err = propertyResult.error || leadResult.error || taskResult.error || reviewResult.error;
+      if (err) {
+        setWorkspaceError(err.message);
+        toast.error(`No se pudieron cargar algunos datos: ${err.message}`);
+      }
+      const propertyRows = (propertyResult.data ?? []) as PropertyRow[];
+      const privatePaths = [...new Set(propertyRows.flatMap((row) => (row.images ?? []).map(imageObjectPath).filter((path): path is string => Boolean(path))))];
+      const signedEntries = await Promise.all(privatePaths.map(async (path) => {
+        const { data } = await client.storage.from("property-images").createSignedUrl(path, 1800);
+        return data?.signedUrl ? [path, data.signedUrl] as const : null;
+      }));
+      setSignedImageUrls(Object.fromEntries(signedEntries.filter((entry): entry is readonly [string, string] => entry !== null)));
+      setProperties(propertyRows);
+      setLeads((leadResult.data ?? []) as LeadRow[]);
+      setFollowUps((taskResult.data ?? []) as FollowUpRow[]);
+      setReviews((reviewResult.data ?? []) as ReviewRow[]);
+      if (profile && ["owner", "admin"].includes(profile.role)) {
+        const [auditResult, teamResult] = await Promise.all([
+          client.from("audit_logs").select("*").order("created_at", { ascending: false }).limit(100),
+          client.from("profiles").select("id, email, full_name, role, created_at").order("created_at", { ascending: true }),
+        ]);
+        const adminError = auditResult.error || teamResult.error;
+        if (adminError) {
+          setWorkspaceError(adminError.message);
+          toast.error(`No se pudieron cargar auditoría/equipo: ${adminError.message}`);
+        }
+        setAudit((auditResult.data ?? []) as AuditRow[]);
+        setTeam((teamResult.data ?? []) as TeamRow[]);
+      } else { setAudit([]); setTeam([]); }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Ocurrió un error inesperado.";
+      setWorkspaceError(message);
+      toast.error(`No se pudieron cargar los datos del panel: ${message}`);
+    } finally {
+      setDataLoading(false);
+      setHasLoadedWorkspace(true);
+    }
   };
 
   useEffect(() => {
@@ -180,7 +220,6 @@ export default function Admin() {
   }, [leads, query]);
   const pendingTasks = followUps.filter((task) => task.status === "pending");
   const overdueTasks = pendingTasks.filter((task) => new Date(task.due_at).getTime() < Date.now());
-  const activeListings = properties.filter((item) => ["published", "sold", "rented"].includes(item.status)).length;
   const reviewDueProperties = properties.filter((item) => item.status === "published" && item.published_at && Date.now() - new Date(item.published_at).getTime() >= 90 * 86400000);
   const role = (profile?.role ?? "user") as Role;
   const isAdmin = role === "owner" || role === "admin";
@@ -451,29 +490,32 @@ export default function Admin() {
   if (authLoading) return <AdminLoading />;
   if (!session) return <LoginView login={login} setLogin={setLogin} registerName={registerName} setRegisterName={setRegisterName} mode={authMode} setMode={setAuthMode} onSubmit={signIn} onRegister={registerAccount} loading={loggingIn} />;
   if (session.user.user_metadata?.must_change_password === true) return <SetInitialPassword session={session} onComplete={setSession} />;
-  if (!profile) return <AccessDenied onSignOut={signOut} loading={true} />;
-  if (!["owner", "admin", "manager", "secretary"].includes(profile.role)) return <AccessDenied onSignOut={signOut} loading={false} />;
+  if (profileLoading) return <AdminLoading message="Verificando permisos…" />;
+  if (!profile) return <AccessDenied onSignOut={signOut} error={profileError} />;
+  if (!["owner", "admin", "manager", "secretary"].includes(profile.role)) return <AccessDenied onSignOut={signOut} />;
 
   const visibleTabs = tabs.filter((item) => item.id === "audit" ? isAdmin : item.id === "team" ? canManageTeam : item.id === "operations" ? isAdmin : item.id === "rentals" ? ["owner", "admin", "manager", "secretary"].includes(role) : true);
   return (
     <div className="app-shell admin-shell">
-      <AdminHeader roleLabel={roleNames[role]} notifications={isAdmin ? reviewDueProperties.map((item) => `${item.title} · ${Math.floor((Date.now() - new Date(item.published_at!).getTime()) / 86400000)} días publicada`) : []} onNotificationClick={() => setTab("operations")} onSignOut={signOut} showNotifications={isAdmin} />
+      <AdminHeader roleLabel={roleNames[role]} notifications={isAdmin ? reviewDueProperties.map((item) => `${item.title} · ${Math.floor((Date.now() - new Date(item.published_at!).getTime()) / 86400000)} días publicada`) : []} onNotificationClick={() => { setTab("properties"); setQuery(""); }} onSignOut={signOut} showNotifications={isAdmin} />
       <main className="admin-main">
         <aside className="admin-sidebar">
           <div className="admin-sidebar-heading"><span className="admin-avatar"><ShieldCheck size={19} /></span><div><strong>Administración</strong><small>{profile.full_name || session.user.email}</small></div></div>
           <nav aria-label="Panel de administración">
-            {visibleTabs.map(({ id, label, icon: Icon }) => <button key={id} type="button" className={tab === id ? "admin-nav-item active" : "admin-nav-item"} onClick={() => { setTab(id); setQuery(""); }}><Icon size={17} /> {label}{id === "leads" && leads.filter((lead) => lead.stage === "new").length > 0 && <span className="admin-nav-count">{leads.filter((lead) => lead.stage === "new").length}</span>}</button>)}
+            {visibleTabs.map(({ id, label, icon: Icon }) => <button key={id} type="button" className={tab === id ? "admin-nav-item active" : "admin-nav-item"} aria-current={tab === id ? "page" : undefined} onClick={() => { setTab(id); setQuery(""); }}><Icon size={17} /> {label}{id === "leads" && leads.filter((lead) => lead.stage === "new").length > 0 && <span className="admin-nav-count">{leads.filter((lead) => lead.stage === "new").length}</span>}</button>)}
           </nav>
         </aside>
         <section className="admin-content">
           <header className="admin-topbar"><div><span className="admin-eyebrow">GESTIÓN INMOBILIARIA</span><h1>{visibleTabs.find((item) => item.id === tab)?.label}</h1><p className="admin-welcome">Hola, {profile.full_name || "equipo"}. Elegí una sección para empezar.</p></div><div className="admin-topbar-actions"><a className="admin-public-link" href={import.meta.env.BASE_URL} target="_blank" rel="noreferrer"><ExternalLink size={15} /> Ver sitio público</a><button className="admin-refresh" type="button" onClick={() => void loadWorkspace()} disabled={dataLoading}><RefreshCw size={15} className={dataLoading ? "spin" : ""} /> Actualizar datos</button></div></header>
+          {workspaceError && <div className="admin-workspace-alert" role="alert"><AlertTriangle size={17} /><span>No se pudieron actualizar todos los datos: {workspaceError}</span><button type="button" onClick={() => void loadWorkspace()} disabled={dataLoading}>{dataLoading ? "Reintentando…" : "Reintentar"}</button></div>}
+          {!hasLoadedWorkspace ? <div className="admin-workspace-loading" role="status" aria-live="polite"><LoaderCircle className="spin" size={25} /><div><strong>Preparando tu espacio…</strong><span>Estamos cargando propiedades, consultas y agenda.</span></div></div> : <div className="admin-view-transition" key={tab}>
           {tab === "overview" && <Overview properties={properties} leads={leads} tasks={followUps} audit={audit} isAdmin={isAdmin} setTab={setTab} />}
           {tab === "pipeline" && <section className="admin-panel-card"><div className="admin-panel-heading"><div><h2>Pipeline comercial</h2><p>{isAdmin ? "Mové cada prospecto entre etapas con arrastrar y soltar o con el selector de cada tarjeta." : "Consultá los prospectos. Sólo dueño o administrador puede cambiar sus etapas."}</p></div><span className="admin-count-pill">{filteredLeads.length} prospectos</span></div><div className="admin-toolbar"><label className="admin-search"><Search size={15}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar contacto, teléfono o interés"/></label></div>{filteredLeads.length ? <LeadPipeline leads={filteredLeads} stages={leadStages} canManageStages={isAdmin} onStageChange={(id, stage) => void updateLeadStage(id, stage)} propertyTitle={(propertyId) => properties.find((item) => item.id === propertyId)?.title ?? null}/> : <EmptyState title={query.trim() ? "No hay coincidencias" : "No hay prospectos para mostrar"} detail={query.trim() ? "Probá con otro nombre, teléfono o interés." : "Las consultas del sitio y los contactos agregados por el equipo aparecerán en el pipeline."}/>}</section>}
           {tab === "properties" && <section className="admin-panel-card">
             <div className="admin-panel-heading"><div><h2>Inventario de propiedades</h2><p>Administrá precios, fotos, disponibilidad y publicación.</p></div>{canCreateProperties && <button type="button" className="admin-primary-button" onClick={openNewProperty}><Plus size={16} /> Nueva propiedad</button>}</div>
             {editorOpen && <PropertyEditor draft={propertyDraft} setDraft={setPropertyDraft} files={imageFiles} setFiles={setImageFiles} imageSource={adminImageSource} editing={Boolean(editingId)} saving={saving} onCancel={() => { setEditingId(null); setEditorOpen(false); setPropertyDraft(blankProperty); setImageFiles([]); }} onSubmit={saveProperty} />}
-            <div className="admin-toolbar"><label className="admin-search"><Search size={15} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar título, zona o estado" /></label><span>{filteredProperties.length} propiedades · arrastrá para ordenar</span></div>
-            {filteredProperties.length === 0 ? <EmptyState title="No hay propiedades todavía" detail="Creá un aviso para empezar a organizar el inventario." /> : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Propiedad</th><th>Precio</th><th>Estado</th><th>Actualizada</th><th>Acciones</th></tr></thead><tbody>{filteredProperties.map((item) => <tr key={item.id} draggable={canManageProperties} onDragStart={() => setPropertyDragId(item.id)} onDragOver={(event) => event.preventDefault()} onDrop={() => { if (propertyDragId) void reorderProperties(propertyDragId, item.id); setPropertyDragId(null); }}><td><div className="admin-property-cell"><button type="button" className="admin-drag-handle" aria-label={`Arrastrar ${item.title}`} disabled={!canManageProperties}><GripVertical size={15} /></button><img src={adminImageSource(item.images?.[0])} alt="" /><div><strong>{item.title}</strong><small><MapPin size={12} /> {item.location} · {item.operation}</small></div></div></td><td>{formatPrice(Number(item.price), item.currency)}{item.price_frequency && <small className="admin-subline"> / {item.price_frequency}</small>}</td><td>{canManageProperties ? <select className={`status-select status-${item.status}`} aria-label={`Estado de ${item.title}`} value={item.status} onChange={(event) => void setPropertyStatus(item, event.target.value as PropertyStatus)}>{Object.entries(statusNames).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select> : <span className={`lead-stage-pill status-${item.status}`}>{statusNames[item.status]}</span>}</td><td>{dateLabel(item.updated_at)}</td><td><div className="admin-row-actions">{canManageProperties && <button type="button" aria-label={`Editar ${item.title}`} onClick={() => openEditProperty(item)}><Pencil size={15} /></button>}<a href={`#/propiedad/${item.slug}`} target="_blank" rel="noreferrer" aria-label={`Ver ${item.title}`}><Home size={15} /></a>{canDeleteRecords && <button type="button" className="danger" aria-label={`Archivar ${item.title}`} onClick={() => void archiveProperty(item)}><Trash2 size={15} /></button>}</div></td></tr>)}</tbody></table></div>}
+            <div className="admin-toolbar"><label className="admin-search"><Search size={15} /><input aria-label="Buscar propiedades por título, zona o estado" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar título, zona o estado" /></label><div className="admin-toolbar-meta"><span>{filteredProperties.length} de {properties.length} propiedades · {query.trim() ? "filtro activo" : canManageProperties ? "arrastrá o usá las flechas para ordenar" : "inventario actualizado"}</span>{query.trim() && <button type="button" className="admin-clear-search" onClick={() => setQuery("")}>Limpiar búsqueda</button>}</div></div>
+            {filteredProperties.length === 0 ? <EmptyState title={query.trim() ? "No hay coincidencias" : "No hay propiedades todavía"} detail={query.trim() ? "Probá otro término o limpiá la búsqueda para ver el inventario completo." : "Creá un aviso para empezar a organizar el inventario."} /> : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Propiedad</th><th>Precio</th><th>Estado</th><th>Actualizada</th><th>Acciones</th></tr></thead><tbody>{filteredProperties.map((item) => <tr key={item.id} draggable={canManageProperties && !query.trim()} onDragStart={() => setPropertyDragId(item.id)} onDragOver={(event) => event.preventDefault()} onDrop={() => { if (propertyDragId) void reorderProperties(propertyDragId, item.id); setPropertyDragId(null); }} onDragEnd={() => setPropertyDragId(null)}><td><div className="admin-property-cell"><button type="button" className="admin-drag-handle" aria-label={`Arrastrar ${item.title}`} title={query.trim() ? "Limpiá la búsqueda para reordenar" : "Arrastrar para reordenar"} disabled={!canManageProperties || Boolean(query.trim())}><GripVertical size={15} /></button>{canManageProperties && <div className="admin-order-nudges"><button type="button" className="admin-order-nudge" title={query.trim() ? "Limpiá la búsqueda para reordenar" : "Mover hacia arriba"} aria-label={`Mover ${item.title} hacia arriba`} disabled={Boolean(query.trim()) || orderedProperties.indexOf(item) === 0} onClick={() => { const index = orderedProperties.indexOf(item); const target = orderedProperties[index - 1]; if (target) void reorderProperties(item.id, target.id); }}><ArrowUp size={13} /></button><button type="button" className="admin-order-nudge" title={query.trim() ? "Limpiá la búsqueda para reordenar" : "Mover hacia abajo"} aria-label={`Mover ${item.title} hacia abajo`} disabled={Boolean(query.trim()) || orderedProperties.indexOf(item) === orderedProperties.length - 1} onClick={() => { const index = orderedProperties.indexOf(item); const target = orderedProperties[index + 1]; if (target) void reorderProperties(item.id, target.id); }}><ArrowDown size={13} /></button></div>}<img src={adminImageSource(item.images?.[0])} alt="" /><div><strong>{item.title}</strong><small><MapPin size={12} /> {item.location} · {item.operation}</small></div></div></td><td>{formatPrice(Number(item.price), item.currency)}{item.price_frequency && <small className="admin-subline"> / {item.price_frequency}</small>}</td><td>{canManageProperties ? <select className={`status-select status-${item.status}`} aria-label={`Estado de ${item.title}`} value={item.status} onChange={(event) => void setPropertyStatus(item, event.target.value as PropertyStatus)}>{Object.entries(statusNames).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select> : <span className={`lead-stage-pill status-${item.status}`}>{statusNames[item.status]}</span>}</td><td>{dateLabel(item.updated_at)}</td><td><div className="admin-row-actions">{canManageProperties && <button type="button" aria-label={`Editar ${item.title}`} onClick={() => openEditProperty(item)}><Pencil size={15} /></button>}<a href={`#/propiedad/${item.slug}`} target="_blank" rel="noreferrer" aria-label={`Ver ${item.title}`}><Home size={15} /></a>{canDeleteRecords && <button type="button" className="danger" aria-label={`Archivar ${item.title}`} onClick={() => void archiveProperty(item)}><Trash2 size={15} /></button>}</div></td></tr>)}</tbody></table></div>}
           </section>}
           {tab === "leads" && <section className="admin-panel-card"><div className="admin-panel-heading"><div><h2>Consultas y clientes</h2><p>Seguimiento comercial de consultas del sitio y contactos registrados por el equipo.</p></div><span className="admin-count-pill">{leads.length} contactos</span></div>
             <form className="admin-inline-form crm-contact-form" onSubmit={addManualLead}><strong><Plus size={15} /> Agregar contacto</strong><input required minLength={2} value={leadDraft.name} onChange={(e) => setLeadDraft({ ...leadDraft, name: e.target.value })} placeholder="Nombre"/><input type="email" value={leadDraft.email} onChange={(e) => setLeadDraft({ ...leadDraft, email: e.target.value })} placeholder="Email (opcional)"/><input value={leadDraft.phone} onChange={(e) => setLeadDraft({ ...leadDraft, phone: e.target.value })} placeholder="Teléfono"/><input required minLength={3} value={leadDraft.message} onChange={(e) => setLeadDraft({ ...leadDraft, message: e.target.value })} placeholder="Interés / nota inicial"/><input type="number" min="0" value={leadDraft.budget_max} onChange={(e) => setLeadDraft({ ...leadDraft, budget_max: e.target.value })} placeholder="Presupuesto declarado"/><select value={leadDraft.budget_currency} onChange={(e) => setLeadDraft({ ...leadDraft, budget_currency: e.target.value as "USD" | "ARS" })}><option>USD</option><option>ARS</option></select><select value={leadDraft.financing} onChange={(e) => setLeadDraft({ ...leadDraft, financing: e.target.value })}><option value="to_define">Forma de pago a definir</option><option value="cash">Contado</option><option value="mortgage">Crédito</option><option value="installments">Cuotas</option></select><select value={leadDraft.urgency} onChange={(e) => setLeadDraft({ ...leadDraft, urgency: e.target.value })}><option value="high">Urgencia alta</option><option value="medium">Urgencia media</option><option value="low">Urgencia baja</option></select><input value={leadDraft.preferred_zone} onChange={(e) => setLeadDraft({ ...leadDraft, preferred_zone: e.target.value })} placeholder="Zona de interés"/><select value={leadDraft.priority} onChange={(e) => setLeadDraft({ ...leadDraft, priority: e.target.value as "high" | "normal" | "low" })}><option value="high">Prioridad alta</option><option value="normal">Prioridad normal</option><option value="low">Prioridad baja</option></select><input value={leadDraft.tags} onChange={(e) => setLeadDraft({ ...leadDraft, tags: e.target.value })} placeholder="Etiquetas: campo, inversor"/><button className="admin-primary-button" type="submit"><Plus size={15}/> Agregar</button></form>
@@ -502,6 +544,7 @@ export default function Admin() {
             })}</div> : <EmptyState title="Todavía no hay actividad" detail="Las altas, ediciones y eliminaciones registradas aparecerán aquí con antes y después en formato de texto."/>}
           </section>}
           {tab === "team" && canManageTeam && <TeamManager team={team} currentUserId={session.user.id} currentRole={role} onRoleChange={changeTeamRole} onDelete={deleteTeamMember} onRefresh={loadWorkspace} />}
+          </div>}
         </section>
       </main>
       {pendingPinAction && <AdminPinDialog title={pendingPinAction.title} description={pendingPinAction.description} actionLabel={pendingPinAction.actionLabel} onAuthorized={pendingPinAction.run} onCancel={() => setPendingPinAction(null)} />}
@@ -522,7 +565,7 @@ function AdminHeader({ roleLabel, notifications = [], onNotificationClick, onSig
       window.localStorage.removeItem("champaqui-theme");
     } catch { /* storage may be disabled */ }
   }, [theme]);
-  return <header className="admin-header"><a className="admin-header-brand" href="#/admin" aria-label="Inicio del panel"><img className="admin-header-logo" src={`${import.meta.env.BASE_URL}riviera-brand-mark.png`} alt="Logo de Inmobiliaria Riviera" /><span><strong>RIVIERA</strong><small>INMOBILIARIA</small></span></a><div className="admin-header-actions"><button className="admin-header-icon-button admin-theme-toggle" type="button" aria-label={theme === "dark" ? "Activar modo claro" : "Activar modo oscuro"} aria-pressed={theme === "dark"} title={theme === "dark" ? "Activar modo claro" : "Activar modo oscuro"} onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}>{theme === "dark" ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}</button>{roleLabel && <span className="admin-header-user"><strong>{roleLabel}</strong></span>}{showNotifications && <div className="admin-notification-wrap"><button className={`admin-notification-button ${notifications.length ? "has-notifications" : ""}`} type="button" aria-label={notifications.length ? `${notifications.length} alertas de revisión` : "Sin alertas de revisión"} aria-expanded={open} onClick={() => setOpen(!open)}><Bell size={19}/><span>{notifications.length}</span></button>{open && <div className="admin-notification-menu"><strong><Bell size={16}/> {notifications.length ? `Revisiones pendientes (${notifications.length})` : "Sin alertas"}</strong>{notifications.length ? <><p>Estos avisos publicados llevan 90 días o más y conviene revisar su vigencia.</p><ul>{notifications.slice(0, 6).map((item) => <li key={item}>{item}</li>)}</ul>{notifications.length > 6 && <small>Y {notifications.length - 6} más…</small>}</> : <p>Por ahora no hay propiedades que requieran revisión por antigüedad.</p>}<button type="button" onClick={() => { setOpen(false); onNotificationClick?.(); }}>{notifications.length ? "Ver operaciones" : "Ir a operaciones"}</button></div>}</div>}{onSignOut && <button className="admin-header-signout" type="button" onClick={onSignOut}><LogOut size={17}/> <span>Salir</span></button>}</div></header>;
+  return <header className="admin-header"><a className="admin-header-brand" href="#/admin" aria-label="Inicio del panel"><img className="admin-header-logo" src={`${import.meta.env.BASE_URL}riviera-brand-mark.png`} alt="Logo de Inmobiliaria Riviera" /><span><strong>RIVIERA</strong><small>INMOBILIARIA</small></span></a><div className="admin-header-actions"><button className="admin-header-icon-button admin-theme-toggle" type="button" aria-label={theme === "dark" ? "Activar modo claro" : "Activar modo oscuro"} aria-pressed={theme === "dark"} title={theme === "dark" ? "Activar modo claro" : "Activar modo oscuro"} onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}>{theme === "dark" ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}</button>{roleLabel && <span className="admin-header-user"><strong>{roleLabel}</strong></span>}{showNotifications && <div className="admin-notification-wrap"><button className={`admin-notification-button ${notifications.length ? "has-notifications" : ""}`} type="button" aria-label={notifications.length ? `${notifications.length} alertas de revisión` : "Sin alertas de revisión"} aria-expanded={open} onClick={() => setOpen(!open)}><Bell size={19}/>{notifications.length > 0 && <span>{notifications.length}</span>}</button>{open && <div className="admin-notification-menu"><strong><Bell size={16}/> {notifications.length ? `Revisiones pendientes (${notifications.length})` : "Sin alertas"}</strong>{notifications.length ? <><p>Estos avisos publicados llevan 90 días o más y conviene revisar su vigencia.</p><ul>{notifications.slice(0, 6).map((item) => <li key={item}>{item}</li>)}</ul>{notifications.length > 6 && <small>Y {notifications.length - 6} más…</small>}</> : <p>Por ahora no hay propiedades que requieran revisión por antigüedad.</p>}<button type="button" onClick={() => { setOpen(false); onNotificationClick?.(); }}>{notifications.length ? "Ver propiedades" : "Abrir propiedades"}</button></div>}</div>}{onSignOut && <button className="admin-header-signout" type="button" onClick={onSignOut}><LogOut size={17}/> <span>Salir</span></button>}</div></header>;
 }
 const auditFieldLabels: Record<string, string> = {
   title: "Título", name: "Nombre", full_name: "Nombre", author_name: "Autor", email: "Correo", phone: "Teléfono",
@@ -586,14 +629,14 @@ function Overview({ properties, leads, tasks, audit, isAdmin, setTab }: { proper
   const pending = tasks.filter((task) => task.status === "pending");
   const overdue = pending.filter((task) => new Date(task.due_at).getTime() < Date.now());
   const fresh = leads.filter((lead) => lead.stage === "new");
-  const metrics = [
-    { label: "Avisos activos", value: properties.filter((item) => ["published", "sold", "rented"].includes(item.status)).length, note: `${properties.length} en inventario`, icon: Building2 },
-    { label: "Consultas nuevas", value: fresh.length, note: `${leads.length} contactos en CRM`, icon: Users },
-    { label: "Seguimientos abiertos", value: pending.length, note: `${overdue.length} vencidos`, icon: CalendarClock, warn: overdue.length > 0 },
-    ...(isAdmin ? [{ label: "Actividad auditada", value: audit.length, note: "Cambios y eliminaciones", icon: FileClock }] : []),
+  const metrics: { tab: Tab; label: string; value: number; note: string; icon: typeof Home; warn?: boolean }[] = [
+    { tab: "properties", label: "Avisos publicados", value: properties.filter((item) => item.status === "published").length, note: `${properties.length} en inventario`, icon: Building2 },
+    { tab: "leads", label: "Consultas nuevas", value: fresh.length, note: `${leads.length} contactos en CRM`, icon: Users },
+    { tab: "followups", label: "Seguimientos abiertos", value: pending.length, note: `${overdue.length} vencidos`, icon: CalendarClock, warn: overdue.length > 0 },
+    ...(isAdmin ? [{ tab: "audit" as Tab, label: "Eventos recientes", value: audit.length, note: "Cambios y eliminaciones", icon: FileClock }] : []),
   ];
   return <>
-    <div className="admin-metric-grid">{metrics.map(({ label, value, note, icon: Icon, warn }) => <article className={`admin-metric-card ${warn ? "is-warning" : ""}`} key={label}><span className="admin-metric-icon"><Icon size={19}/></span><small>{label}</small><strong>{value}</strong><span>{note}</span></article>)}</div>
+    <div className="admin-metric-grid">{metrics.map(({ tab: destination, label, value, note, icon: Icon, warn }) => <button className={`admin-metric-card ${warn ? "is-warning" : ""}`} type="button" key={label} aria-label={`Abrir ${label.toLocaleLowerCase("es-AR")}: ${value}. ${note}`} onClick={() => setTab(destination)}><span className="admin-metric-icon"><Icon size={19}/></span><small>{label}</small><strong>{value}</strong><span className="admin-metric-note">{note}</span><span className="admin-metric-action">Abrir sección <ChevronRight size={14}/></span></button>)}</div>
     <div className="admin-overview-grid"><section className="admin-panel-card"><div className="admin-panel-heading"><div><h2>Últimas consultas</h2><p>Contactos que requieren atención comercial.</p></div><button className="admin-text-button" type="button" onClick={() => setTab("leads")}>Ver CRM</button></div>{leads.slice(0, 5).length ? leads.slice(0, 5).map((lead) => <div className="overview-list-row" key={lead.id}><span className="overview-avatar"><Users size={16}/></span><div><strong>{lead.name}</strong><small>{lead.message}</small></div><span className={`lead-stage-pill lead-${lead.stage}`}>{leadStages[lead.stage] ?? lead.stage}</span></div>) : <EmptyState title="Sin consultas todavía" detail="Los contactos que lleguen desde la web aparecerán aquí."/>}</section>
       <section className="admin-panel-card"><div className="admin-panel-heading"><div><h2>Próximos seguimientos</h2><p>Agenda de tareas pendientes.</p></div><button className="admin-text-button" type="button" onClick={() => setTab("followups")}>Abrir agenda</button></div>{pending.slice(0, 5).length ? pending.slice(0, 5).map((task) => <div className="overview-list-row" key={task.id}><span className="overview-avatar"><Clock3 size={16}/></span><div><strong>{task.title}</strong><small>{dateLabel(task.due_at)}</small></div><span className={new Date(task.due_at).getTime() < Date.now() ? "task-mini overdue" : "task-mini"}>{new Date(task.due_at).getTime() < Date.now() ? "Vencida" : "Pendiente"}</span></div>) : <EmptyState title="Agenda al día" detail="No hay seguimientos abiertos."/>}</section></div>
       <section className="admin-panel-card"><div className="admin-panel-heading"><div><h2>Inventario reciente</h2><p>Últimas propiedades actualizadas.</p></div><button className="admin-text-button" type="button" onClick={() => setTab("properties")}>Ver propiedades</button></div>{properties.slice(0, 4).map((item) => <div className="overview-list-row" key={item.id}><span className="overview-avatar"><Building2 size={16}/></span><div><strong>{item.title}</strong><small>{item.location} · {formatPrice(Number(item.price), item.currency)}</small></div><span className={`lead-stage-pill status-${item.status}`}>{statusNames[item.status]}</span></div>)}</section>
@@ -603,7 +646,13 @@ function Overview({ properties, leads, tasks, audit, isAdmin, setTab }: { proper
 function PropertyEditor({ draft, setDraft, files, setFiles, imageSource, editing, saving, onCancel, onSubmit }: { draft: PropertyDraft; setDraft: (draft: PropertyDraft) => void; files: File[]; setFiles: (files: File[]) => void; imageSource: (image?: string | null) => string | undefined; editing: boolean; saving: boolean; onCancel: () => void; onSubmit: (event: FormEvent) => void }) {
   const update = <K extends keyof PropertyDraft>(key: K, value: PropertyDraft[K]) => setDraft({ ...draft, [key]: value });
   const imageList = draft.images.split(/\n+/).map((value) => value.trim()).filter(Boolean);
-  const previewImage = files[0] ? URL.createObjectURL(files[0]) : imageSource(imageList[0]);
+  const [filePreviewUrls, setFilePreviewUrls] = useState<string[]>([]);
+  useEffect(() => {
+    const urls = files.map((file) => URL.createObjectURL(file));
+    setFilePreviewUrls(urls);
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, [files]);
+  const previewImage = filePreviewUrls[0] ?? imageSource(imageList[0]);
   const moveImage = (from: number, to: number) => { if (to < 0 || to >= imageList.length) return; const next = [...imageList]; const [moved] = next.splice(from, 1); next.splice(to, 0, moved); update("images", next.join("\n")); };
   const moveFile = (from: number, to: number) => { if (to < 0 || to >= files.length) return; const next = [...files]; const [moved] = next.splice(from, 1); next.splice(to, 0, moved); setFiles(next); };
   return <form className="admin-property-editor" onSubmit={onSubmit}><div className="editor-heading"><div><h3>{editing ? "Editar propiedad" : "Nueva propiedad"}</h3><p>Los borradores no se muestran en la página pública.</p></div><button type="button" className="admin-icon-button" onClick={onCancel} aria-label="Cerrar formulario"><X size={17}/></button></div>
@@ -627,8 +676,8 @@ function PropertyEditor({ draft, setDraft, files, setFiles, imageSource, editing
       <label className="field-wide">Características <small>Separadas por coma</small><input value={draft.features} onChange={(e) => update("features", e.target.value)} placeholder="Parque, pileta, gas natural"/></label>
       <label className="field-wide">Descripción<textarea rows={4} value={draft.description} onChange={(e) => update("description", e.target.value)} placeholder="Información clara sobre el inmueble"/></label>
       <label className="field-wide">Imágenes <small>Una URL HTTPS o ruta privada por línea (hasta 12). La primera será la portada.</small><textarea rows={3} value={draft.images} onChange={(e) => update("images", e.target.value)} placeholder="https://..."/></label>
-      <label className="field-wide admin-file-picker"><UploadCloud size={17}/> Subir fotos desde tu dispositivo<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={(e) => setFiles([...files, ...Array.from(e.target.files ?? [])].slice(0, 12))}/><small>{files.length ? `${files.length} archivo(s) listos · máximo 8 MB cada uno` : "Las fotos de borradores quedan privadas; los avisos activos se muestran con enlaces temporales."}</small></label>
-      <div className="field-wide admin-photo-order"><strong>Orden de fotos</strong><small>Arrastrá las miniaturas. La primera queda como portada.</small><div className="admin-photo-order-grid">{imageList.map((image, index) => <div className={`admin-photo-order-item ${index === 0 ? "is-cover" : ""}`} key={`${image}-${index}`} draggable onDragStart={(event) => event.dataTransfer.setData("text/plain", `image:${index}`)} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { const value = event.dataTransfer.getData("text/plain"); if (value.startsWith("image:")) moveImage(Number(value.slice(6)), index); }}><img src={imageSource(image)} alt={`Foto ${index + 1}`} /><span>{index === 0 ? "Portada" : `Foto ${index + 1}`}</span></div>)}{files.map((file, index) => <div className="admin-photo-order-item is-upload" key={`${file.name}-${index}`} draggable onDragStart={(event) => event.dataTransfer.setData("text/plain", `file:${index}`)} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { const value = event.dataTransfer.getData("text/plain"); if (value.startsWith("file:")) moveFile(Number(value.slice(5)), index); }}><img src={URL.createObjectURL(file)} alt={`Nueva foto ${index + 1}`} /><span>Nueva {index + 1}</span></div>)}</div></div>
+      <label className="field-wide admin-file-picker"><UploadCloud size={17}/> Subir fotos desde tu dispositivo<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={(e) => { setFiles([...files, ...Array.from(e.target.files ?? [])].slice(0, 12)); e.target.value = ""; }}/><small>{files.length ? `${files.length} archivo(s) listos · máximo 8 MB cada uno` : "Las fotos de borradores quedan privadas; los avisos activos se muestran con enlaces temporales."}</small></label>
+      <div className="field-wide admin-photo-order"><strong>Orden de fotos</strong><small>Arrastrá las miniaturas. La primera queda como portada.</small><div className="admin-photo-order-grid">{imageList.map((image, index) => <div className={`admin-photo-order-item ${index === 0 ? "is-cover" : ""}`} key={`${image}-${index}`} draggable onDragStart={(event) => event.dataTransfer.setData("text/plain", `image:${index}`)} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { const value = event.dataTransfer.getData("text/plain"); if (value.startsWith("image:")) moveImage(Number(value.slice(6)), index); }}><img src={imageSource(image)} alt={`Foto ${index + 1}`} /><span>{index === 0 ? "Portada" : `Foto ${index + 1}`}</span><div className="admin-photo-order-controls"><button type="button" aria-label={`Mover foto ${index + 1} antes`} title="Mover antes" disabled={index === 0} onClick={() => moveImage(index, index - 1)}><ChevronLeft size={15} /></button><button type="button" aria-label={`Mover foto ${index + 1} después`} title="Mover después" disabled={index === imageList.length - 1} onClick={() => moveImage(index, index + 1)}><ChevronRight size={15} /></button></div></div>)}{files.map((file, index) => <div className="admin-photo-order-item is-upload" key={`${file.name}-${index}`} draggable onDragStart={(event) => event.dataTransfer.setData("text/plain", `file:${index}`)} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { const value = event.dataTransfer.getData("text/plain"); if (value.startsWith("file:")) moveFile(Number(value.slice(5)), index); }}><img src={filePreviewUrls[index]} alt={`Nueva foto ${index + 1}`} /><span>Nueva {index + 1}</span><div className="admin-photo-order-controls"><button type="button" aria-label={`Mover nueva foto ${index + 1} antes`} title="Mover antes" disabled={index === 0} onClick={() => moveFile(index, index - 1)}><ChevronLeft size={15} /></button><button type="button" aria-label={`Mover nueva foto ${index + 1} después`} title="Mover después" disabled={index === files.length - 1} onClick={() => moveFile(index, index + 1)}><ChevronRight size={15} /></button></div></div>)}</div></div>
       <div className="field-wide admin-cover-controls"><strong>Encuadre de portada</strong><small>Elegí si la imagen llena el espacio o se muestra completa y ajustá el punto focal.</small><label>Modo<select value={draft.cover_fit} onChange={(e) => update("cover_fit", e.target.value as PropertyDraft["cover_fit"])}><option value="cover">Llenar marco</option><option value="contain">Mostrar completa</option></select></label><label>Horizontal: {draft.cover_position_x}%<input type="range" min="0" max="100" value={draft.cover_position_x} onChange={(e) => update("cover_position_x", e.target.value)} /></label><label>Vertical: {draft.cover_position_y}%<input type="range" min="0" max="100" value={draft.cover_position_y} onChange={(e) => update("cover_position_y", e.target.value)} /></label></div>
     </div>
     <aside className="property-live-preview"><span className="admin-eyebrow">VISTA PREVIA EN VIVO</span>{previewImage ? <img src={previewImage} style={{ objectFit: draft.cover_fit, objectPosition: `${draft.cover_position_x}% ${draft.cover_position_y}%` }} alt="Vista previa de la propiedad" /> : <div className="property-live-preview-empty"><Home size={22} /><span>Agregá una foto para verla acá</span></div>}<div><small>{draft.operation} · {draft.category}</small><h4>{draft.title || "Título de la propiedad"}</h4><p>{draft.location || "Localidad"}{draft.region ? ` · ${draft.region}` : ""}</p><strong>{draft.price ? `${draft.currency} ${Number(draft.price).toLocaleString("es-AR")}` : "Precio a confirmar"}</strong></div></aside>
@@ -662,8 +711,8 @@ function SetInitialPassword({ session, onComplete }: { session: Session; onCompl
 }
 
 function SetupMessage() { return <div className="admin-login-page"><AdminHeader/><main className="admin-login-card setup-card"><span className="admin-login-icon"><AlertTriangle size={25}/></span><span className="admin-eyebrow">FALTA CONFIGURACIÓN</span><h1>Conectá Supabase</h1><p>Definí <code>VITE_SUPABASE_URL</code> y <code>VITE_SUPABASE_ANON_KEY</code> en `.env.local` para desarrollo o en GitHub Actions para publicar. Aplicá primero <code>supabase/schema.sql</code> y creá primero el usuario dueño en Supabase Auth y luego asignale el rol owner.</p><a className="admin-secondary-button" href="https://supabase.com/dashboard" target="_blank" rel="noreferrer">Abrir Supabase</a></main></div>; }
-function AccessDenied({ onSignOut, loading }: { onSignOut: () => void; loading: boolean }) { return <div className="admin-login-page"><AdminHeader onSignOut={onSignOut}/><main className="admin-login-card"><span className="admin-login-icon"><ShieldCheck size={25}/></span><h1>{loading ? "Verificando acceso…" : "Acceso no autorizado"}</h1><p>{loading ? "Consultando los permisos de esta cuenta." : "La cuenta inició sesión, pero todavía no tiene un rol habilitado. Solicitá autorización al dueño o administrador del sistema."}</p>{!loading && <button className="admin-secondary-button" type="button" onClick={onSignOut}><LogOut size={15}/> Cerrar sesión</button>}</main></div>; }
-function AdminLoading() { return <div className="admin-login-page"><AdminHeader/><div className="admin-loading"><LoaderCircle className="spin" size={25}/> Cargando acceso…</div></div>; }
+function AccessDenied({ onSignOut, error }: { onSignOut: () => void; error?: string | null }) { return <div className="admin-login-page"><AdminHeader onSignOut={onSignOut}/><main className="admin-login-card"><span className="admin-login-icon"><ShieldCheck size={25}/></span><h1>{error ? "No pudimos verificar tu acceso" : "Acceso no autorizado"}</h1><p>{error ? `No se pudo consultar el perfil de esta cuenta: ${error}. Revisá la conexión o iniciá sesión de nuevo.` : "La cuenta inició sesión, pero todavía no tiene un rol habilitado. Solicitá autorización al dueño o administrador del sistema."}</p><button className="admin-secondary-button" type="button" onClick={onSignOut}><LogOut size={15}/> Cerrar sesión</button></main></div>; }
+function AdminLoading({ message = "Cargando acceso…" }: { message?: string }) { return <div className="admin-login-page"><AdminHeader/><div className="admin-loading"><LoaderCircle className="spin" size={25}/> {message}</div></div>; }
 function EmptyState({ title, detail }: { title: string; detail: string }) { return <div className="admin-empty"><span><ClipboardList size={21}/></span><strong>{title}</strong><p>{detail}</p></div>; }
 
 
