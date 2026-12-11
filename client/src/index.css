@@ -2669,6 +2669,57 @@ html[data-theme="dark"] .header-search-popover input::placeholder { color: #8998
   .header-search-popover.is-open { top: calc(100% + 8px); right: 10px; left: 10px; width: auto; max-width: none; }
 }
 
+/* El buscador del header se mantiene como una línea, no como una tarjeta. */
+.site-header.search-open .header-search-toggle,
+.site-header.search-open .header-search-toggle:hover,
+.site-header.search-open .header-search-toggle[aria-expanded="true"] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.site-header.search-open .header-search-popover,
+.header-search-popover.is-open {
+  height: 46px;
+  min-height: 46px;
+  padding: 0;
+  gap: 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.site-header.search-open .header-search-popover input,
+.header-search-popover.is-open input {
+  height: 38px;
+  padding: 0 0 7px;
+  border: 0;
+  border-bottom: 1px solid rgba(29,44,131,.34);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+.site-header.search-open .header-search-popover input:focus,
+.header-search-popover.is-open input:focus { border-bottom-color: #1d2c83; }
+.site-header.search-open .header-search-submit,
+.header-search-popover.is-open .header-search-submit {
+  width: 30px;
+  height: 38px;
+  flex-basis: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #1d2c83;
+}
+html[data-theme="dark"] .site-header.search-open .header-search-popover input,
+html[data-theme="dark"] .header-search-popover.is-open input { border-bottom-color: rgba(215,221,255,.48); }
+html[data-theme="dark"] .site-header.search-open .header-search-popover input:focus,
+html[data-theme="dark"] .header-search-popover.is-open input:focus { border-bottom-color: #c6ceff; }
+html[data-theme="dark"] .site-header.search-open .header-search-submit,
+html[data-theme="dark"] .header-search-popover.is-open .header-search-submit { color: #d7ddff; }
+
 /* En tablet, la navegación pasa a un desplegable para no apretar los enlaces. */
 @media (min-width: 601px) and (max-width: 850px) {
   .site-header .header-inner { display: flex; justify-content: space-between; gap: 12px; }
