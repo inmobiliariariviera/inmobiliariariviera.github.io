@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Facebook, Instagram, MapPin, Search, SlidersHorizontal, X, Youtube } from "lucide-react";
+import { ArrowRight, Facebook, Instagram, Search, SlidersHorizontal, X, Youtube } from "lucide-react";
 import SiteHeader from "@/components/real-estate/SiteHeader";
 import SiteFooter from "@/components/real-estate/SiteFooter";
 import PropertyCard from "@/components/real-estate/PropertyCard";
@@ -117,14 +117,6 @@ export default function Home() {
             <div className="hero-visual-art"><span className="hero-art-sun" /><span className="hero-art-ridge hero-art-ridge-back" /><span className="hero-art-ridge hero-art-ridge-front" /></div>
             <div className="hero-visual-label"><strong>El paisaje también es parte de tu hogar.</strong></div>
           </div>
-        </section>
-
-        <section className="search-panel search-panel-location-only" id="busqueda" aria-label="Buscar propiedades por ubicación" data-scroll-reveal>
-          <div className="search-field location-search">
-            <label htmlFor="location-search">Ubicación</label>
-            <div className="input-with-icon"><MapPin size={17} /><select id="location-search" value={filters.locationScope} onChange={(event) => updateFilter("locationScope", normalizeLocationScope(event.target.value))} aria-label="Seleccionar una zona permitida"><option value="all">Todas las zonas permitidas</option><option value="traslasierra">Traslasierra · Córdoba</option></select></div>
-          </div>
-          <button className="search-submit" type="button" onClick={scrollToListings} aria-label="Ver resultados"><Search size={18} /><span>Buscar</span></button>
         </section>
 
         <section className="listing-section" id="propiedades" data-scroll-reveal>
