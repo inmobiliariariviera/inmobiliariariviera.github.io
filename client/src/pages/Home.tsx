@@ -47,21 +47,6 @@ export default function Home() {
   const activeFilterCount = countActivePropertyFilters(filters);
   const scrollToListings = () => document.getElementById("propiedades")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 
-  useEffect(() => {
-    const params = new URLSearchParams();
-    if (filters.operation !== "Todas") params.set("operacion", filters.operation === "Venta" ? "venta" : "alquiler");
-    if (filters.category !== "Todas") params.set("categoria", filters.category);
-    if (filters.locationScope !== "all") params.set("zona", filters.locationScope);
-    if (filters.priceCurrency !== "all") params.set("monedaPrecio", filters.priceCurrency);
-    if (filters.priceMin.trim()) params.set("precioDesde", filters.priceMin.trim());
-    if (filters.priceMax.trim()) params.set("precioHasta", filters.priceMax.trim());
-    if (filters.surfaceMin.trim()) params.set("superficieDesde", filters.surfaceMin.trim());
-    if (filters.surfaceMax.trim()) params.set("superficieHasta", filters.surfaceMax.trim());
-    if (searchText.trim()) params.set("busqueda", searchText.trim());
-    const nextHash = params.toString() ? `#/?${params.toString()}` : "#/";
-    if (window.location.hash !== nextHash) window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${nextHash}`);
-  }, [filters, searchText]);
-
   usePageMetadata({
     title: "Propiedades en Traslasierra | RIVIERA Inmobiliaria",
     description: "Explorá propiedades en Traslasierra, Córdoba. Casas, campos y terrenos en venta o alquiler con atención directa de RIVIERA Inmobiliaria.",
@@ -134,11 +119,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="search-panel search-panel-location-only" id="busqueda" aria-label="Buscar propiedades" data-scroll-reveal>
-          <div className="search-field">
-            <label htmlFor="property-search">Buscar</label>
-            <div className="input-with-icon"><Search size={17} /><input id="property-search" type="search" value={searchText} onChange={(event) => setSearchText(event.target.value)} placeholder="Zona, tipo o característica" autoComplete="off" /></div>
-          </div>
+        <section className="search-panel search-panel-location-only" id="busqueda" aria-label="Buscar propiedades por ubicación" data-scroll-reveal>
           <div className="search-field location-search">
             <label htmlFor="location-search">Ubicación</label>
             <div className="input-with-icon"><MapPin size={17} /><select id="location-search" value={filters.locationScope} onChange={(event) => updateFilter("locationScope", normalizeLocationScope(event.target.value))} aria-label="Seleccionar una zona permitida"><option value="all">Todas las zonas permitidas</option><option value="traslasierra">Traslasierra · Córdoba</option></select></div>
