@@ -2718,7 +2718,19 @@ html[data-theme="dark"] .header-search-popover.is-open input { border-bottom-col
 html[data-theme="dark"] .site-header.search-open .header-search-popover input:focus,
 html[data-theme="dark"] .header-search-popover.is-open input:focus { border-bottom-color: #c6ceff; }
 html[data-theme="dark"] .site-header.search-open .header-search-submit,
-html[data-theme="dark"] .header-search-popover.is-open .header-search-submit { color: #d7ddff; }
+.header-search-popover.is-open .header-search-submit { color: #d7ddff; }
+html[data-theme="dark"] .app-shell:not(.admin-shell) .site-header.search-open .header-search-toggle[aria-expanded="true"] {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] .app-shell:not(.admin-shell) .site-header.search-open .header-search-popover,
+html[data-theme="dark"] .site-header.search-open .header-search-popover.is-open {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
 
 /* En tablet, la navegación pasa a un desplegable para no apretar los enlaces. */
 @media (min-width: 601px) and (max-width: 850px) {
