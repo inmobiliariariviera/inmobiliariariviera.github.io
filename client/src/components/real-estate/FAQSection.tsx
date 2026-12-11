@@ -4,9 +4,9 @@ import { supabase } from "@/lib/supabase";
 
 type Faq = { id: string; question: string; answer: string; category: string };
 const fallbackFaq: Faq[] = [
-  { id: "fallback-1", question: "¿Cómo consulto por una propiedad?", answer: "Abrí la ficha de la propiedad y completá el formulario de consulta. También podés escribirnos por WhatsApp desde el botón de contacto.", category: "general" },
-  { id: "fallback-2", question: "¿Trabajan con venta y alquiler?", answer: "Sí. Riviera gestiona propiedades en venta y alquiler en Traslasierra y zonas cercanas. Consultanos por la disponibilidad actual.", category: "operaciones" },
-  { id: "fallback-3", question: "¿Puedo ofrecer mi propiedad?", answer: "Sí. Escribinos para conversar sobre la propiedad, su documentación, el precio y la estrategia de publicación.", category: "propietarios" },
+  { id: "fallback-1", question: "¿Cómo puedo solicitar información sobre una propiedad?", answer: "Ingresá a la ficha de la propiedad que te interesa y completá el formulario de consulta. Nuestro equipo revisará tu mensaje y se pondrá en contacto para brindarte información actualizada y coordinar los próximos pasos.", category: "general" },
+  { id: "fallback-2", question: "¿Qué operaciones inmobiliarias gestionan?", answer: "RIVIERA acompaña operaciones de compra, venta y alquiler de propiedades en Traslasierra y localidades cercanas. La disponibilidad, las condiciones y la documentación requerida se analizan en cada caso particular.", category: "operaciones" },
+  { id: "fallback-3", question: "¿Cómo puedo ofrecer mi propiedad?", answer: "Podés contactarnos para coordinar una primera conversación sobre tu propiedad. Analizaremos sus características, documentación, valores de referencia y la estrategia de comercialización más adecuada para su publicación.", category: "propietarios" },
 ];
 
 export default function FAQSection() {
