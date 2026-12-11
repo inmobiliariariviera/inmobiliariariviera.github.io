@@ -5,7 +5,7 @@ import { supabase } from "@/lib/supabase";
 type Faq = { id: string; question: string; answer: string; category: string };
 const fallbackFaq: Faq[] = [
   { id: "fallback-1", question: "¿Cómo puedo solicitar información sobre una propiedad?", answer: "Ingresá a la ficha de la propiedad que te interesa y completá el formulario de consulta. Nuestro equipo revisará tu mensaje y se pondrá en contacto para brindarte información actualizada y coordinar los próximos pasos.", category: "general" },
-  { id: "fallback-2", question: "¿Qué operaciones inmobiliarias gestionan?", answer: "RIVIERA acompaña operaciones de compra, venta y alquiler de propiedades en Traslasierra y localidades cercanas. La disponibilidad, las condiciones y la documentación requerida se analizan en cada caso particular.", category: "operaciones" },
+  { id: "fallback-2", question: "¿Qué servicios inmobiliarios ofrecen?", answer: "RIVIERA acompaña operaciones de compra, venta y alquiler de propiedades en Traslasierra y localidades cercanas. También brindamos servicios de tasación y administración de alquileres, con un asesoramiento personalizado según las características y necesidades de cada operación.", category: "operaciones" },
   { id: "fallback-3", question: "¿Cómo puedo ofrecer mi propiedad?", answer: "Podés contactarnos para coordinar una primera conversación sobre tu propiedad. Analizaremos sus características, documentación, valores de referencia y la estrategia de comercialización más adecuada para su publicación.", category: "propietarios" },
 ];
 
