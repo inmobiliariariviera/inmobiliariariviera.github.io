@@ -125,6 +125,14 @@ export default function PropertyDetail() {
             {!property.demo && (property.status === "sold" || property.status === "rented") && <div className="detail-badges">{property.status === "sold" ? <span className="property-status-sold">VENDIDO</span> : <span className="property-status-rented">ALQUILADO</span>}</div>}
             <h1>{property.title}</h1>
             <p className="detail-location"><MapPin size={17} aria-hidden="true" /> {property.location}, {property.region}</p>
+            <div className="property-cpi-mark" aria-label="CPI Córdoba — Colegio Profesional de Inmobiliarios">
+              <img
+                src="https://cpicordoba.org.ar/wp-content/uploads/2023/08/logo-amarillo-1.png"
+                alt="CPI Córdoba — Colegio Profesional de Inmobiliarios"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
           </div>
           <button className={`save-property ${saved ? "is-saved" : ""}`} type="button" aria-label={saved ? "Quitar de favoritos" : "Guardar propiedad"} aria-pressed={saved} onClick={() => { setSaved(!saved); toast.success(saved ? "Quitado de guardados" : "Guardado en este dispositivo"); }}><Heart size={19} fill={saved ? "currentColor" : "none"} /></button>
         </div>
