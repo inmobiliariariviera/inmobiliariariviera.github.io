@@ -14,15 +14,6 @@ export default function SiteFooter() {
           <Mail size={15} aria-hidden="true" />
           <span>Gmail: {BUSINESS_EMAIL}</span>
         </a>
-        <span className="footer-cpi-mark" aria-label="CPI Córdoba">
-          <img
-            className="footer-cpi-logo"
-            src="https://cpicordoba.org.ar/wp-content/uploads/2023/08/logo-amarillo-1.png"
-            alt="CPI Córdoba — Colegio Profesional de Inmobiliarios"
-            loading="lazy"
-            decoding="async"
-          />
-        </span>
         <span className="footer-copyright" data-text="© 2026 RIVIERA">© 2026 RIVIERA</span>
       </div>
     </footer>
