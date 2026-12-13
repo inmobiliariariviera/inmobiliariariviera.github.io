@@ -4814,41 +4814,27 @@ html[data-theme="dark"] .admin-shell .admin-operations-page .calculator-result-g
 }
 
 
-/* Identificación profesional: logotipo institucional CPI Córdoba junto a la matrícula. */
+/* Identificación CPI: logotipo horizontal oficial, pequeño y sin enlace externo. */
 .footer-bottom-minimal {
   grid-template-columns: auto minmax(0,1fr) auto auto;
   grid-template-areas: "brand email cpi copyright";
 }
-.footer-cpi-registration {
+.footer-cpi-mark {
   grid-area: cpi;
-  min-width: 0;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 4px;
-  padding: 6px 9px;
-  border-radius: 9px;
-  background: #00595b;
-  box-shadow: 0 3px 10px rgba(0,45,46,.12);
-}
-.footer-cpi-label {
-  color: #fff2a5;
-  font-size: 8px;
-  font-weight: 800;
-  letter-spacing: .13em;
-  line-height: 1.2;
-}
-.footer-cpi-registration a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  max-width: 100%;
+  width: 126px;
+  height: 28px;
+  padding: 2px 4px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #00595b;
 }
 .footer-cpi-logo {
   display: block;
-  width: clamp(112px, 12vw, 154px);
-  height: auto;
-  max-height: 34px;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 @media (max-width: 850px) {
@@ -4867,8 +4853,11 @@ html[data-theme="dark"] .admin-shell .admin-operations-page .calculator-result-g
     align-items: center;
     gap: 9px 10px;
   }
-  .footer-cpi-registration { justify-self: end; }
-  .footer-cpi-logo { width: 126px; max-height: 28px; }
+  .footer-cpi-mark {
+    justify-self: end;
+    width: 116px;
+    height: 25px;
+  }
 }
 @media (max-width: 380px) {
   .footer-bottom-minimal {
@@ -4876,10 +4865,6 @@ html[data-theme="dark"] .admin-shell .admin-operations-page .calculator-result-g
     grid-template-areas: "brand" "cpi" "email" "copyright";
     justify-items: center;
   }
-  .footer-cpi-registration { justify-self: center; }
+  .footer-cpi-mark { justify-self: center; }
   .footer-email-link, .footer-copyright { justify-self: center; text-align: center; }
-}
-html[data-theme="dark"] .footer-cpi-registration {
-  background: #00595b;
-  box-shadow: 0 4px 14px rgba(0,0,0,.3);
 }
