@@ -4812,3 +4812,53 @@ html[data-theme="dark"] .admin-shell .admin-operations-page .calculator-result-g
     letter-spacing: .04em;
   }
 }
+
+
+/* Identificación institucional CPI: compacta y en disposición vertical. */
+.footer-copyright-lockup {
+  grid-area: copyright;
+  justify-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+.footer-copyright-lockup .footer-copyright {
+  grid-area: auto;
+  justify-self: auto;
+  white-space: nowrap;
+}
+.footer-cpi-logo {
+  display: block;
+  width: 96px;
+  height: 22px;
+  max-width: 100%;
+  object-fit: contain;
+}
+.property-cpi-mark {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  height: 24px;
+  margin-top: 5px;
+}
+.property-cpi-mark img {
+  display: block;
+  width: 100px;
+  height: 24px;
+  max-width: 100%;
+  object-fit: contain;
+}
+@media (max-width: 600px) {
+  .footer-copyright-lockup {
+    justify-self: end;
+    gap: 3px;
+  }
+  .footer-cpi-logo { width: 88px; height: 20px; }
+  .property-cpi-mark img { width: 92px; height: 22px; }
+}
