@@ -16,15 +16,14 @@ export default function SiteFooter() {
         </a>
 <span className="footer-legal-cluster">
           <span className="footer-copyright" data-text="© 2028 RIVIERA">© 2028 RIVIERA</span>
-          <span className="footer-cpi-registration" aria-label="Colegio CPI, matrícula 2390324">
+          <span className="footer-cpi-registration" aria-label="Logo CPI, matrícula 2390324">
             <img
               className="footer-cpi-logo"
               src="https://cpicordoba.org.ar/wp-content/uploads/2023/08/logo-amarillo-1.png"
-              alt="CPI Córdoba — Colegio Profesional de Inmobiliarios"
+              alt="Logo CPI"
               loading="lazy"
               decoding="async"
             />
-            <span className="footer-cpi-mark" aria-hidden="true"><span>C</span><span>P</span><span>I</span></span>
             <span>Mat. 2390324</span>
           </span>
         </span>

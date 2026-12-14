@@ -124,14 +124,16 @@ export default function PropertyDetail() {
           <div>
             <div className="detail-kicker"><span className="detail-operation-pill">{property.operation}</span><span className="detail-category-label">{property.category}</span>{!property.demo && (property.status === "sold" || property.status === "rented") && <span className={property.status === "sold" ? "property-status-sold" : "property-status-rented"}>{property.status === "sold" ? "VENDIDO" : "ALQUILADO"}</span>}</div>
             <h1>{property.title}</h1>
-<p className="detail-location"><span className="detail-location-icon"><MapPin size={17} aria-hidden="true" /></span><span className="detail-location-copy"><strong>{property.location}</strong><small>{property.region}</small></span></p>
-            <div className="property-cpi-mark" aria-label="CPI Córdoba — Colegio Profesional de Inmobiliarios">
+            <div className="detail-location-row">
+              <p className="detail-location"><span className="detail-location-icon"><MapPin size={17} aria-hidden="true" /></span><span className="detail-location-copy"><strong>{property.location}</strong><small>{property.region}</small></span></p>
+              <div className="property-cpi-mark" aria-label="Logo CPI">
               <img
                 src="https://cpicordoba.org.ar/wp-content/uploads/2023/08/logo-amarillo-1.png"
-                alt="CPI Córdoba — Colegio Profesional de Inmobiliarios"
+                alt="Logo CPI"
                 loading="lazy"
                 decoding="async"
               />
+              </div>
             </div>
           </div>
           <button className={`save-property ${saved ? "is-saved" : ""}`} type="button" aria-label={saved ? "Quitar de favoritos" : "Guardar propiedad"} aria-pressed={saved} onClick={() => { setSaved(!saved); toast.success(saved ? "Quitado de guardados" : "Guardado en este dispositivo"); }}><Heart size={19} fill={saved ? "currentColor" : "none"} /></button>
