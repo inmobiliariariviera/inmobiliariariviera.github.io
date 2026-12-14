@@ -122,9 +122,9 @@ export default function PropertyDetail() {
         </nav>
         <div className="detail-title-row" data-scroll-reveal>
           <div>
-            {!property.demo && (property.status === "sold" || property.status === "rented") && <div className="detail-badges">{property.status === "sold" ? <span className="property-status-sold">VENDIDO</span> : <span className="property-status-rented">ALQUILADO</span>}</div>}
+            <div className="detail-kicker"><span className="detail-operation-pill">{property.operation}</span><span className="detail-category-label">{property.category}</span>{!property.demo && (property.status === "sold" || property.status === "rented") && <span className={property.status === "sold" ? "property-status-sold" : "property-status-rented"}>{property.status === "sold" ? "VENDIDO" : "ALQUILADO"}</span>}</div>
             <h1>{property.title}</h1>
-            <p className="detail-location"><MapPin size={17} aria-hidden="true" /> {property.location}, {property.region}</p>
+<p className="detail-location"><span className="detail-location-icon"><MapPin size={17} aria-hidden="true" /></span><span className="detail-location-copy"><strong>{property.location}</strong><small>{property.region}</small></span></p>
             <div className="property-cpi-mark" aria-label="CPI Córdoba — Colegio Profesional de Inmobiliarios">
               <img
                 src="https://cpicordoba.org.ar/wp-content/uploads/2023/08/logo-amarillo-1.png"

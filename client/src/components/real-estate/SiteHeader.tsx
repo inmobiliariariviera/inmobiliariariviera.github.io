@@ -229,7 +229,8 @@ export default function SiteHeader() {
   };
 
   return (
-    <header className={`site-header ${isScrolled ? "is-scrolled" : ""} ${searchOpen ? "search-open" : ""}`}>
+    <>
+      <header className={`site-header ${isScrolled ? "is-scrolled" : ""} ${searchOpen ? "search-open" : ""}`}>
       <div className="header-inner">
         <Link href="/" className="brand-lockup" aria-label="RIVIERA Inmobiliaria — inicio" onClick={goHome}>
           <span className="brand-mark"><img src={`${import.meta.env.BASE_URL}riviera-brand-mark.png`} alt="Isotipo de montaña de RIVIERA" /></span>
@@ -263,6 +264,7 @@ export default function SiteHeader() {
           <button type="submit" className="header-search-submit" aria-label="Buscar en propiedades"><Search size={17} aria-hidden="true" /></button>
         </form>
       </div>
-    </header>
+      </header>
+    </>
   );
 }
