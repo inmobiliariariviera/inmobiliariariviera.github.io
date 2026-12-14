@@ -4975,19 +4975,10 @@ html[data-theme="dark"] .admin-shell .admin-operations-page .calculator-result-g
 .app-shell.property-detail-shell {
   position: relative;
   isolation: isolate;
-  background: #f4f7fb;
+  background: linear-gradient(180deg, #f7f9fc 0%, #eef3f8 100%);
 }
 .app-shell.property-detail-shell::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 76px 0 auto;
-  height: 430px;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 77% 10%, rgba(242,201,76,.14), transparent 25%),
-    radial-gradient(circle at 12% 12%, rgba(80,105,190,.12), transparent 33%),
-    linear-gradient(180deg, #eef3fa 0%, rgba(244,247,251,0) 100%);
+  display: none;
 }
 .property-detail-shell .detail-page {
   max-width: 1144px;
@@ -5100,13 +5091,10 @@ html[data-theme="dark"] .admin-shell .admin-operations-page .calculator-result-g
   box-shadow: 0 18px 42px rgba(26,44,81,.08);
 }
 html[data-theme="dark"] .app-shell.property-detail-shell {
-  background: #090f18;
+  background: linear-gradient(180deg, #0b131f 0%, #080d15 100%);
 }
 html[data-theme="dark"] .app-shell.property-detail-shell::before {
-  background:
-    radial-gradient(circle at 78% 5%, rgba(232,190,67,.1), transparent 25%),
-    radial-gradient(circle at 14% 10%, rgba(73,101,193,.16), transparent 32%),
-    linear-gradient(180deg, #0d1623 0%, rgba(9,15,24,0) 100%);
+  display: none;
 }
 html[data-theme="dark"] .property-detail-shell .detail-title-row::after { background: linear-gradient(90deg, rgba(135,158,236,.32), rgba(135,158,236,.08) 55%, transparent); }
 html[data-theme="dark"] .property-detail-shell .detail-title-row h1 { color: #f4f6fb; }
@@ -5131,7 +5119,6 @@ html[data-theme="dark"] .property-detail-shell .price-card .property-inquiry-cta
 html[data-theme="dark"] .property-detail-shell .detail-content-card { box-shadow: 0 22px 48px rgba(0,0,0,.24); }
 
 @media (max-width: 760px) {
-  .app-shell.property-detail-shell::before { inset: 68px 0 auto; height: 390px; }
   .property-detail-shell .detail-page { padding-top: 22px; }
   .property-detail-shell .breadcrumbs { margin-bottom: 25px; }
   .property-detail-shell .detail-title-row { padding-bottom: 23px; }
