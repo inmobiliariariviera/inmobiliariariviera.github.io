@@ -1,6 +1,6 @@
 import type { Property } from "@/data/properties";
 import type { LocationScope } from "@/lib/locationScopes";
-import { propertyMatchesLocationScope } from "@/lib/locationScopes";
+import { normalizeLocationText, propertyMatchesLocationScope } from "@/lib/locationScopes";
 
 export type PropertyOperationFilter = "Todas" | "Venta" | "Alquiler";
 export type PropertyCategoryFilter = Property["category"] | "Todas";
@@ -54,9 +54,9 @@ export function matchesPropertyFilters(property: Property, filters: PropertyFilt
   if (surfaceMin !== null && surface < surfaceMin) return false;
   if (surfaceMax !== null && surface > surfaceMax) return false;
 
-  const normalizedSearch = searchText.trim().toLocaleLowerCase("es-AR");
+  const normalizedSearch = normalizeLocationText(searchText.trim());
   if (!normalizedSearch) return true;
-  const haystack = `${property.title} ${property.location} ${property.region} ${property.category} ${property.features.join(" ")}`.toLocaleLowerCase("es-AR");
+  const haystack = normalizeLocationText(`${property.title} ${property.location} ${property.region} ${property.category} ${property.features.join(" ")}`);
   return haystack.includes(normalizedSearch);
 }
 

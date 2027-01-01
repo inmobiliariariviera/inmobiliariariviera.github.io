@@ -31,7 +31,7 @@ const traslasierraLocalities = [
   "san carlos minas",
 ];
 
-function normalize(value: string): string {
+export function normalizeLocationText(value: string): string {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es-AR");
 }
 
@@ -43,9 +43,8 @@ export function propertyMatchesLocationScope(
   property: { location: string; region: string },
   scope: LocationScope = "all",
 ): boolean {
-  const location = normalize(property.location);
-  const region = normalize(property.region);
-  const text = `${location} ${region}`;
+  const location = normalizeLocationText(property.location);
+  const region = normalizeLocationText(property.region);
   const isTraslasierra = region.includes("traslasierra") || (region.includes("cordoba") && traslasierraLocalities.some((locality) => location.includes(locality)));
   if (scope === "traslasierra") return isTraslasierra;
   return isTraslasierra;

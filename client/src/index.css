@@ -5190,3 +5190,85 @@ html[data-theme="dark"] .footer-copyright { color: #c6d0ff; }
 .footer-logo-mark > img { height: auto; max-height: 100%; object-fit: contain; }
 .brand-text strong,
 .brand-text small { white-space: nowrap; }
+
+/* Explorador regional de Traslasierra: mapa interactivo + localidades (Riviera) */
+.regional-explorer {
+  display: grid;
+  grid-template-columns: minmax(280px, 38%) minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+  margin: 0 0 26px;
+  padding: 20px;
+  border: 1px solid rgba(29,44,131,.12);
+  border-radius: 18px;
+  background: linear-gradient(135deg,#ffffff 0%,#f7f9ff 100%);
+  box-shadow: 0 14px 36px rgba(25,43,94,.07);
+}
+.regional-explorer-copy { display: grid; align-content: start; gap: 12px; min-width: 0; }
+.regional-explorer-copy h3 { margin: 0; font-family: "Manrope", sans-serif; font-size: 24px; letter-spacing: -.03em; color: #152d43; }
+.regional-explorer-copy > p { margin: 0; color: #647281; font-size: 14px; line-height: 1.6; }
+.regional-search-field { display: grid; gap: 7px; }
+.regional-search-field > span { display: flex; align-items: center; gap: 7px; color: #69749a; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.regional-search-input-wrap { display: flex; align-items: center; gap: 9px; padding: 0 13px; min-height: 48px; border: 1px solid #dfe5f1; border-radius: 12px; background: #f8f9fd; color: #7b86aa; }
+.regional-search-input-wrap:focus-within { border-color: #8e9bd1; background: #fff; box-shadow: 0 0 0 3px rgba(29,44,131,.08); }
+.regional-search-input-wrap input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; color: #273566; }
+.regional-search-input-wrap input::placeholder { color: #9aa4bd; }
+.regional-locality-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+.regional-locality-heading span { color: #69749a; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.regional-locality-heading button { border: 0; background: transparent; color: #1d2c83; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; padding: 6px 2px; }
+.regional-locality-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.regional-locality-button { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 8px 0 13px; border: 1px solid #dfe5f1; border-radius: 999px; background: #fff; color: #334275; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; transition: border-color .18s ease, background .18s ease, transform .18s ease; }
+.regional-locality-button small { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #eef1fa; color: #5267b0; font-size: 11px; font-weight: 800; }
+.regional-locality-button:hover { transform: translateY(-1px); border-color: #b9c4e8; }
+.regional-locality-button.is-active { background: #1d2c83; border-color: #1d2c83; color: #fff; }
+.regional-locality-button.is-active small { background: rgba(255,255,255,.2); color: #fff; }
+.map-location-note { display: flex; gap: 7px; margin: 2px 0 0; color: #83909a; font-size: 11px; line-height: 1.5; }
+.map-location-note svg { flex: 0 0 auto; margin-top: 1px; }
+.regional-map-panel { display: grid; grid-template-rows: auto minmax(0,1fr) auto; min-width: 0; border: 1px solid rgba(29,44,131,.12); border-radius: 14px; overflow: hidden; background: #fff; }
+.regional-map-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; border-bottom: 1px solid #eef1fa; }
+.regional-map-heading > div { display: grid; gap: 2px; }
+.regional-map-heading > div span { color: #69749a; font-size: 9px; font-weight: 800; letter-spacing: .14em; }
+.regional-map-heading strong { color: #152d43; font-size: 15px; }
+.regional-map-area { color: #83909a; font-size: 11px; font-weight: 650; white-space: nowrap; }
+.regional-map-viewport { min-height: 360px; }
+.traslasierra-map { width: 100%; height: 100%; min-height: 360px; }
+.traslasierra-map .leaflet-container { width: 100%; height: 100%; min-height: 360px; font-family: inherit; z-index: 0; }
+.regional-map-placeholder, .regional-map-loading { display: grid; place-items: center; align-content: center; gap: 8px; padding: 24px; text-align: center; color: #647281; background: linear-gradient(160deg,#eef3ee,#e6ecf7); }
+.regional-map-placeholder strong { color: #152d43; font-size: 16px; }
+.regional-map-placeholder span:last-child { font-size: 12px; }
+.regional-map-placeholder-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #fff; color: #1d2c83; box-shadow: 0 8px 20px rgba(25,43,94,.12); }
+.regional-map-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-top: 1px solid #eef1fa; color: #83909a; font-size: 11px; }
+.regional-map-footer a { color: #5267b0; font-weight: 650; }
+.map-popup-content { display: grid; gap: 6px; min-width: 150px; font-family: "Manrope", sans-serif; }
+.map-popup-content strong { color: #152d43; font-size: 14px; }
+.map-popup-content span { color: #647281; font-size: 12px; }
+.map-popup-content button { margin-top: 2px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: #1d2c83; color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+html[data-theme="dark"] .regional-explorer { background: linear-gradient(135deg,#141c2b,#101623); border-color: rgba(140,160,220,.22); }
+html[data-theme="dark"] .regional-explorer-copy h3, html[data-theme="dark"] .regional-map-heading strong, html[data-theme="dark"] .regional-map-placeholder strong { color: #e6ebf7; }
+html[data-theme="dark"] .regional-search-input-wrap { background: #1b2330; border-color: #394456; }
+html[data-theme="dark"] .regional-search-input-wrap input { color: #dce4f3; }
+html[data-theme="dark"] .regional-locality-button { background: #1b2330; border-color: #394456; color: #dce4f3; }
+html[data-theme="dark"] .regional-map-panel { background: #141c2b; border-color: rgba(140,160,220,.22); }
+html[data-theme="dark"] .regional-map-heading, html[data-theme="dark"] .regional-map-footer { border-color: #263145; }
+@media (max-width: 950px) {
+  .regional-explorer { grid-template-columns: minmax(0,1fr); }
+  .regional-map-viewport, .traslasierra-map, .traslasierra-map .leaflet-container { min-height: 340px; }
+}
+@media (max-width: 600px) {
+  .regional-explorer { padding: 16px; gap: 16px; }
+  .regional-explorer-copy h3 { font-size: 21px; }
+  .regional-locality-button { min-height: 42px; font-size: 13px; }
+  .regional-map-viewport, .traslasierra-map, .traslasierra-map .leaflet-container { min-height: 300px; }
+  .regional-map-footer { flex-direction: column; align-items: flex-start; gap: 4px; }
+}
+/* Medidas en teléfono: botones del hero proporcionados, sin ocupar toda la pantalla */
+@media (max-width: 480px) {
+  .home-hero { padding: 44px 20px 34px; }
+  .home-hero h1, .publish-copy h1 { font-size: clamp(32px, 9vw, 40px); }
+  .hero-actions { flex-direction: row; flex-wrap: wrap; align-items: stretch; }
+  .hero-actions .button { flex: 1 1 150px; width: auto; min-height: 46px; font-size: 12.5px; }
+  .hero-visual { height: 200px; }
+}
+@media (max-width: 360px) {
+  .hero-actions .button { flex-basis: 100%; }
+}

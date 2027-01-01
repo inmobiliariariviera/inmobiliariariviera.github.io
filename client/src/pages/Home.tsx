@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Facebook, Instagram, Search, SlidersHorizontal, X, Youtube } from "lucide-react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowRight, Facebook, Instagram, MapPin, Search, SlidersHorizontal, X, Youtube } from "lucide-react";
 import SiteHeader from "@/components/real-estate/SiteHeader";
 import SiteFooter from "@/components/real-estate/SiteFooter";
 import FloatingWhatsAppButton from "@/components/real-estate/FloatingWhatsAppButton";
@@ -19,6 +19,56 @@ import WhatsAppIcon from "@/components/real-estate/WhatsAppIcon";
 import ReviewsSection from "@/components/real-estate/ReviewsSection";
 import FAQSection from "@/components/real-estate/FAQSection";
 import LeadInquiryForm from "@/components/real-estate/LeadInquiryForm";
+import { countPropertiesForMapLocation, mapLocationMatchesProperty, TRASLASIERRA_MAP_LOCATIONS, type TraslasierraMapLocation } from "@/lib/traslasierraMapLocations";
+import type { Property } from "@/data/properties";
+
+const LazyTraslasierraMap = lazy(() => import("@/components/real-estate/TraslasierraMap"));
+
+function DeferredTraslasierraMap({
+  properties,
+  selectedLocationId,
+  onSelectLocation,
+}: {
+  properties: readonly Property[];
+  selectedLocationId: string | null;
+  onSelectLocation: (location: TraslasierraMapLocation) => void;
+}) {
+  const [shouldLoadMap, setShouldLoadMap] = useState(false);
+  const mapViewportRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const viewport = mapViewportRef.current;
+    if (!viewport || shouldLoadMap) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setShouldLoadMap(true);
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setShouldLoadMap(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: "260px 0px" });
+    observer.observe(viewport);
+    return () => observer.disconnect();
+  }, [shouldLoadMap]);
+
+  return (
+    <div ref={mapViewportRef} className="regional-map-viewport">
+      {shouldLoadMap ? (
+        <Suspense fallback={<div className="traslasierra-map regional-map-loading" role="status">Cargando cartografía de Traslasierra…</div>}>
+          <LazyTraslasierraMap properties={properties} selectedLocationId={selectedLocationId} onSelectLocation={onSelectLocation} />
+        </Suspense>
+      ) : (
+        <div className="traslasierra-map regional-map-placeholder" role="status">
+          <span className="regional-map-placeholder-mark" aria-hidden="true"><MapPin size={19} /></span>
+          <strong>Mapa de Traslasierra</strong>
+          <span>La cartografía se carga al acercarte a esta sección.</span>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function filtersFromUrl(): PropertyFilterState {
   const query = new URLSearchParams(window.location.hash.split("?")[1] ?? window.location.search.slice(1));
@@ -42,15 +92,17 @@ function filtersFromUrl(): PropertyFilterState {
 export default function Home() {
   const [filters, setFilters] = useState<PropertyFilterState>(filtersFromUrl);
   const [searchText, setSearchText] = useState(() => new URLSearchParams(window.location.hash.split("?")[1] ?? window.location.search.slice(1)).get("busqueda") ?? "");
+  const [selectedMapLocation, setSelectedMapLocation] = useState<TraslasierraMapLocation | null>(null);
   const [showDesktopFilters, setShowDesktopFilters] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const { properties, loading, error } = usePublicProperties();
   const activeFilterCount = countActivePropertyFilters(filters);
+  const activeCriteriaCount = activeFilterCount + Number(Boolean(searchText.trim())) + Number(Boolean(selectedMapLocation));
   const scrollToListings = () => document.getElementById("propiedades")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 
   usePageMetadata({
     title: "Propiedades en Traslasierra | RIVIERA Inmobiliaria",
-    description: "Explorá propiedades en Traslasierra, Córdoba. Casas, campos y terrenos en venta o alquiler con atención directa de RIVIERA Inmobiliaria.",
+    description: "Explorá el mapa y las propiedades de Traslasierra, Córdoba. Casas, campos y terrenos en venta o alquiler con atención directa de RIVIERA Inmobiliaria.",
     url: `${PUBLIC_SITE_URL}/`,
     image: BRAND_IMAGE_URL,
   });
@@ -66,6 +118,7 @@ export default function Home() {
       const query = new URLSearchParams(window.location.hash.split("?")[1] ?? window.location.search.slice(1));
       setFilters(filtersFromUrl());
       setSearchText(query.get("busqueda") ?? "");
+      setSelectedMapLocation(null);
       const section = query.get("seccion");
       if (section && ["inicio", "busqueda", "propiedades", "ofrecer", "confianza", "preguntas", "resenas", "contacto"].includes(section)) {
         window.setTimeout(() => document.getElementById(section)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }), 80);
@@ -76,11 +129,17 @@ export default function Home() {
     return () => window.removeEventListener("hashchange", syncFiltersFromHash);
   }, []);
 
-  const filteredProperties = useMemo(
-    () => properties.filter((property) => matchesPropertyFilters(property, filters, searchText)),
-    [filters, properties, searchText],
+  const mapProperties = useMemo(
+    () => properties.filter((property) => matchesPropertyFilters(property, filters, "")),
+    [filters, properties],
   );
-  const locationCaption = LOCATION_SCOPE_LABELS[filters.locationScope];
+  const filteredProperties = useMemo(
+    () => properties.filter((property) => matchesPropertyFilters(property, filters, searchText)
+      && (!selectedMapLocation || mapLocationMatchesProperty(property, selectedMapLocation))),
+    [filters, properties, searchText, selectedMapLocation],
+  );
+  const locationCaption = selectedMapLocation?.name ?? LOCATION_SCOPE_LABELS[filters.locationScope];
+  const hasExploreFilters = Boolean(searchText.trim() || selectedMapLocation);
   const updateFilter = <K extends keyof PropertyFilterValues>(key: K, value: PropertyFilterValues[K]) => {
     if (key === "priceCurrency" && value === "all") {
       setFilters((current) => ({ ...current, priceCurrency: "all", priceMin: "", priceMax: "" }));
@@ -91,6 +150,15 @@ export default function Home() {
   const clearFilters = () => {
     setFilters(DEFAULT_PROPERTY_FILTERS);
     setSearchText("");
+    setSelectedMapLocation(null);
+  };
+  const updateSearchText = (value: string) => {
+    setSearchText(value);
+    setSelectedMapLocation(null);
+  };
+  const toggleMapLocation = (location: TraslasierraMapLocation) => {
+    setSearchText("");
+    setSelectedMapLocation((current) => current?.id === location.id ? null : location);
   };
   const openFilters = () => {
     if (window.matchMedia("(max-width: 760px)").matches) setMobileFiltersOpen(true);
@@ -98,7 +166,7 @@ export default function Home() {
   };
   const resultLabel = `${filteredProperties.length} ${filteredProperties.length === 1 ? "propiedad" : "propiedades"}`;
   const alertsLink = createWhatsAppUrl("Hola, quisiera recibir avisos cuando haya nuevas oportunidades inmobiliarias en Traslasierra.");
-  const filterKey = `${JSON.stringify(filters)}-${searchText}`;
+  const filterKey = `${JSON.stringify(filters)}-${searchText}-${selectedMapLocation?.id ?? "all"}`;
 
   return (
     <div className="app-shell">
@@ -127,8 +195,46 @@ export default function Home() {
               <h2>Encontrá tu próximo lugar.</h2>
             </div>
             <div className="listing-filter-actions">
-              <button className="filter-toggle" type="button" onClick={openFilters} aria-expanded={showDesktopFilters || mobileFiltersOpen} aria-controls={window.matchMedia("(max-width: 760px)").matches ? "mobile-property-filter-panel" : "property-filter-panel"}><SlidersHorizontal size={16} /> Filtros <span>{activeFilterCount}</span></button>
-              {activeFilterCount > 0 && <button className="filter-clear-button" type="button" onClick={clearFilters}>Limpiar</button>}
+              <button className="filter-toggle" type="button" onClick={openFilters} aria-expanded={showDesktopFilters || mobileFiltersOpen} aria-controls={window.matchMedia("(max-width: 760px)").matches ? "mobile-property-filter-panel" : "property-filter-panel"}><SlidersHorizontal size={16} /> Filtros <span>{activeCriteriaCount}</span></button>
+              {(activeFilterCount > 0 || hasExploreFilters) && <button className="filter-clear-button" type="button" onClick={clearFilters}>Limpiar</button>}
+            </div>
+          </div>
+
+          <div className="regional-explorer" aria-labelledby="regional-explorer-title">
+            <div className="regional-explorer-copy">
+              <span className="eyebrow">TRASLASIERRA · CÓRDOBA</span>
+              <h3 id="regional-explorer-title">Explorá el valle por localidad.</h3>
+              <p>Recorré la zona y encontrá publicaciones cerca del paisaje que te gusta.</p>
+              <label className="regional-search-field" htmlFor="property-location-search">
+                <span><Search size={14} aria-hidden="true" /> Buscar por localidad o palabra clave</span>
+                <div className="regional-search-input-wrap">
+                  <MapPin size={17} aria-hidden="true" />
+                  <input id="property-location-search" type="search" value={searchText} placeholder="Ej.: San Javier, campo, casa…" autoComplete="off" onChange={(event) => updateSearchText(event.target.value)} />
+                </div>
+              </label>
+              <div className="regional-locality-heading">
+                <span>Localidades para empezar</span>
+                {selectedMapLocation && <button type="button" onClick={() => setSelectedMapLocation(null)}>Ver toda la zona</button>}
+              </div>
+              <div className="regional-locality-list" role="group" aria-label="Filtrar por localidad">
+                {TRASLASIERRA_MAP_LOCATIONS.map((location) => {
+                  const count = countPropertiesForMapLocation(mapProperties, location);
+                  const active = selectedMapLocation?.id === location.id;
+                  return <button key={location.id} type="button" className={`regional-locality-button${active ? " is-active" : ""}`} aria-pressed={active} onClick={() => toggleMapLocation(location)}><span>{location.name}</span><small>{count}</small></button>;
+                })}
+              </div>
+              <p className="map-location-note"><MapPin size={14} aria-hidden="true" /> Los puntos representan localidades de referencia, no la dirección exacta de cada propiedad.</p>
+            </div>
+            <div className="regional-map-panel">
+              <div className="regional-map-heading">
+                <div><span>MAPA INTERACTIVO</span><strong>Valle de Traslasierra</strong></div>
+                <span className="regional-map-area">Córdoba · Argentina</span>
+              </div>
+              <DeferredTraslasierraMap properties={mapProperties} selectedLocationId={selectedMapLocation?.id ?? null} onSelectLocation={toggleMapLocation} />
+              <div className="regional-map-footer">
+                <span>Cartografía © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a></span>
+                <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">Reportar un problema</a>
+              </div>
             </div>
           </div>
 
