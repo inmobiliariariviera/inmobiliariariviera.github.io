@@ -99,6 +99,7 @@ export default function Home() {
   const activeFilterCount = countActivePropertyFilters(filters);
   const activeCriteriaCount = activeFilterCount + Number(Boolean(searchText.trim())) + Number(Boolean(selectedMapLocation));
   const scrollToListings = () => document.getElementById("propiedades")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  const scrollToLocalities = () => document.getElementById("busqueda")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 
   usePageMetadata({
     title: "Propiedades en Traslasierra | RIVIERA Inmobiliaria",
@@ -164,9 +165,54 @@ export default function Home() {
     if (window.matchMedia("(max-width: 760px)").matches) setMobileFiltersOpen(true);
     else setShowDesktopFilters((open) => !open);
   };
+  const openFiltersFromHero = () => {
+    openFilters();
+    scrollToListings();
+  };
   const resultLabel = `${filteredProperties.length} ${filteredProperties.length === 1 ? "propiedad" : "propiedades"}`;
   const alertsLink = createWhatsAppUrl("Hola, quisiera recibir avisos cuando haya nuevas oportunidades inmobiliarias en Traslasierra.");
   const filterKey = `${JSON.stringify(filters)}-${searchText}-${selectedMapLocation?.id ?? "all"}`;
+  const regionalExplorer = (
+    <section className="locality-explorer-section" id="busqueda" aria-label="Explorador de localidades de Traslasierra" data-scroll-reveal>
+      <div className="regional-explorer" aria-labelledby="regional-explorer-title">
+        <div className="regional-explorer-copy">
+          <span className="eyebrow">TRASLASIERRA · CÓRDOBA</span>
+          <h3 id="regional-explorer-title">Explorá las propiedades por localidad.</h3>
+          <p>Elegí una de las 15 localidades para filtrar las publicaciones y ubicar la zona en el mapa.</p>
+          <label className="regional-search-field" htmlFor="property-location-search">
+            <span><Search size={14} aria-hidden="true" /> Buscar por localidad o palabra clave</span>
+            <div className="regional-search-input-wrap">
+              <MapPin size={17} aria-hidden="true" />
+              <input id="property-location-search" type="search" value={searchText} placeholder="Ej.: San Javier, campo, casa…" autoComplete="off" onChange={(event) => updateSearchText(event.target.value)} />
+            </div>
+          </label>
+          <div className="regional-locality-heading">
+            <span>Localidades para explorar</span>
+            {selectedMapLocation && <button type="button" onClick={() => setSelectedMapLocation(null)}>Ver toda la zona</button>}
+          </div>
+          <div className="regional-locality-list" role="group" aria-label="Filtrar por localidad">
+            {TRASLASIERRA_MAP_LOCATIONS.map((location) => {
+              const count = countPropertiesForMapLocation(mapProperties, location);
+              const active = selectedMapLocation?.id === location.id;
+              return <button key={location.id} type="button" className={`regional-locality-button${active ? " is-active" : ""}`} aria-pressed={active} onClick={() => toggleMapLocation(location)}><span>{location.name}</span><small>{count}</small></button>;
+            })}
+          </div>
+          <p className="map-location-note"><MapPin size={14} aria-hidden="true" /> Las localidades son zonas de referencia; no representan la dirección exacta de cada propiedad.</p>
+        </div>
+        <div className="regional-map-panel">
+          <div className="regional-map-heading">
+            <div><span>MAPA DE TRASLASIERRA</span><strong>Departamento San Javier</strong></div>
+            <span className="regional-map-area">Córdoba · Argentina</span>
+          </div>
+          <DeferredTraslasierraMap properties={mapProperties} selectedLocationId={selectedMapLocation?.id ?? null} onSelectLocation={toggleMapLocation} />
+          <div className="regional-map-footer">
+            <span>Zonas de referencia por localidad · Más azul intenso, más avisos</span>
+            <span>Departamento San Javier · Córdoba</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 
   return (
     <div className="app-shell">
@@ -177,6 +223,25 @@ export default function Home() {
             <span className="eyebrow hero-eyebrow"><span className="eyebrow-dot" /> PROPIEDADES EN TRASLASIERRA</span>
             <h1>Un lugar propio.<br /><em>Una nueva historia.</em></h1>
             <p>Explorá campos, casas y terrenos con información clara para dar el próximo paso.</p>
+            <form className="search-panel home-hero-search" role="search" onSubmit={(event) => { event.preventDefault(); scrollToListings(); }}>
+              <div className="search-field">
+                <label htmlFor="home-property-search">Localidad o palabra clave</label>
+                <div className="input-with-icon"><MapPin size={17} aria-hidden="true" /><input id="home-property-search" type="search" value={searchText} placeholder="Ej.: Nono, casa, campo…" autoComplete="off" onChange={(event) => updateSearchText(event.target.value)} /></div>
+              </div>
+              <div className="search-field">
+                <label htmlFor="home-property-operation">Operación</label>
+                <select id="home-property-operation" value={filters.operation} onChange={(event) => updateFilter("operation", event.target.value as PropertyFilterState["operation"])}>
+                  <option value="Todas">Comprar o alquilar</option>
+                  <option value="Venta">Comprar</option>
+                  <option value="Alquiler">Alquilar</option>
+                </select>
+              </div>
+              <button className="search-submit" type="submit"><Search size={16} /> Buscar</button>
+            </form>
+            <div className="hero-search-links">
+              <button type="button" onClick={openFiltersFromHero}><SlidersHorizontal size={14} /> Más filtros</button>
+              <button type="button" onClick={scrollToLocalities}><MapPin size={14} /> Ver localidades en el mapa</button>
+            </div>
             <div className="hero-actions">
               <button className="button button-primary" type="button" onClick={scrollToListings}><Search size={17} /> Explorar propiedades</button>
               <a className="button button-secondary" href={createWhatsAppUrl("Hola, quiero recibir asesoramiento para encontrar una propiedad.")} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={17} /> Hablar con Riviera</a>
@@ -200,44 +265,6 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="regional-explorer" aria-labelledby="regional-explorer-title">
-            <div className="regional-explorer-copy">
-              <span className="eyebrow">TRASLASIERRA · CÓRDOBA</span>
-              <h3 id="regional-explorer-title">Explorá el departamento por localidad.</h3>
-              <p>Recorré el Departamento San Javier y encontrá publicaciones cerca del paisaje que te gusta.</p>
-              <label className="regional-search-field" htmlFor="property-location-search">
-                <span><Search size={14} aria-hidden="true" /> Buscar por localidad o palabra clave</span>
-                <div className="regional-search-input-wrap">
-                  <MapPin size={17} aria-hidden="true" />
-                  <input id="property-location-search" type="search" value={searchText} placeholder="Ej.: San Javier, campo, casa…" autoComplete="off" onChange={(event) => updateSearchText(event.target.value)} />
-                </div>
-              </label>
-              <div className="regional-locality-heading">
-                <span>Localidades para empezar</span>
-                {selectedMapLocation && <button type="button" onClick={() => setSelectedMapLocation(null)}>Ver toda la zona</button>}
-              </div>
-              <div className="regional-locality-list" role="group" aria-label="Filtrar por localidad">
-                {TRASLASIERRA_MAP_LOCATIONS.map((location) => {
-                  const count = countPropertiesForMapLocation(mapProperties, location);
-                  const active = selectedMapLocation?.id === location.id;
-                  return <button key={location.id} type="button" className={`regional-locality-button${active ? " is-active" : ""}`} aria-pressed={active} onClick={() => toggleMapLocation(location)}><span>{location.name}</span><small>{count}</small></button>;
-                })}
-              </div>
-              <p className="map-location-note"><MapPin size={14} aria-hidden="true" /> Cada etiqueta es una localidad de referencia del departamento con su cantidad de avisos, no la dirección exacta de cada propiedad.</p>
-            </div>
-            <div className="regional-map-panel">
-              <div className="regional-map-heading">
-                <div><span>MAPA DEL DEPARTAMENTO</span><strong>Departamento San Javier</strong></div>
-                <span className="regional-map-area">Córdoba · Argentina</span>
-              </div>
-              <DeferredTraslasierraMap properties={mapProperties} selectedLocationId={selectedMapLocation?.id ?? null} onSelectLocation={toggleMapLocation} />
-              <div className="regional-map-footer">
-                <span>Zonas de referencia por localidad · Más azul intenso, más avisos</span>
-                <span>Departamento San Javier · Córdoba</span>
-              </div>
-            </div>
-          </div>
-
           {showDesktopFilters && <div id="property-filter-panel" className="property-filter-panel property-filter-desktop" aria-label="Filtros de propiedades">
             <PropertyFilters idPrefix="desktop-filter" values={filters} onChange={updateFilter} />
           </div>}
@@ -256,6 +283,8 @@ export default function Home() {
             <div className="empty-state empty-state-opportunities"><span className="empty-state-icon"><Search size={23} /></span><h3>No encontramos propiedades con esos criterios.</h3><p>Probá cambiar algún filtro o pedinos que te avisemos cuando aparezca una oportunidad.</p><div className="empty-state-actions"><button className="button button-secondary" type="button" onClick={clearFilters}>Limpiar filtros</button><a className="button button-whatsapp" href={alertsLink} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={17} /> Recibir avisos</a></div></div>
           )}
         </section>
+
+        {regionalExplorer}
 
         <section className="sell-banner" id="ofrecer" data-scroll-reveal>
           <div><span className="eyebrow">¿TENÉS UNA PROPIEDAD?</span><h2>Tu próximo capítulo<br />puede empezar acá.</h2></div>
