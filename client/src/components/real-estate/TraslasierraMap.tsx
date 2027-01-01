@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { formatPrice, type Property } from "@/data/properties";
+import type { Property } from "@/data/properties";
 import {
   countPropertiesForMapLocation,
-  mapLocationMatchesProperty,
   TRASLASIERRA_MAP_LOCATIONS,
   type TraslasierraMapLocation,
 } from "@/lib/traslasierraMapLocations";
@@ -16,23 +15,16 @@ type Props = {
   onSelectLocation: (location: TraslasierraMapLocation) => void;
 };
 
-// Mapa 2D coroplético grande sobre fondo blanco (sin tiles de calles, sin
-// Google, sin WebGL, sin satélite): solo se muestran las zonas indicadas
-// del corredor Mina Clavero -> Las Chacras, cada una pintada con tonos de
-// azul según la cantidad de avisos (de menos intenso a más intenso) y con
-// el número grande adentro. Patrón de explorador tipo Deinmobiliarios
-// adaptado con identidad propia Riviera.
-// - Clic en una zona (o en su número) filtra por esa localidad.
-// - Burbujas de precio por propiedad; al tocarlas se abre la ficha.
-// - Al mover el mapa aparece "Buscar en esta zona".
-// - Controles propios: zoom +/-, encuadre del corredor/departamento.
-// Las zonas son áreas de referencia del explorador (Voronoi recortadas al
-// Departamento San Javier + franja norte hasta Mina Clavero), no mensuras.
+// Mapa cartográfico interactivo con calles, localidades y edificios cuando
+// esos datos están disponibles en OpenStreetMap. Las zonas Riviera siguen
+// siendo áreas de referencia aproximadas (Voronoi), no límites oficiales.
+// Los avisos se agrupan por localidad: no se dibujan pines de inmuebles porque
+// el inventario aún no tiene coordenadas verificadas por propiedad.
 const CORRIDOR_BOUNDS = L.latLngBounds(
   CORRIDOR_BOUNDARY.map(([lat, lng]) => L.latLng(lat, lng)),
 );
-// Sin capa base de tiles: el fondo es blanco (o oscuro en dark) y solo se
-// dibujan las zonas del corredor. Nada de mapa cuadrado de fondo.
+const OSM_TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 function isDarkTheme() {
   return document.documentElement.dataset.theme === "dark";
@@ -46,8 +38,6 @@ function escapeHtml(value: string): string {
     .replaceAll('"', "&quot;");
 }
 
-// Escala coroplética Riviera: más avisos, azul más intenso. 0 avisos queda
-// en azul grisáceo muy claro para que el mosaico se lea completo.
 function zoneFillColor(count: number): string {
   if (count <= 0) return "#c6d4f4";
   if (count <= 2) return "#93a9e6";
@@ -56,12 +46,13 @@ function zoneFillColor(count: number): string {
   return "#1d2c83";
 }
 
-function zoneFillOpacity(count: number, selected: boolean): number {
-  if (selected) return 0.9;
-  return count <= 0 ? 0.85 : 0.82;
+// Mantiene visible el callejero y las huellas de edificios bajo las zonas.
+function zoneFillOpacity(count: number, selected: boolean, zoom: number): number {
+  if (selected) return zoom >= 14 ? 0.28 : 0.34;
+  if (zoom >= 14) return count <= 0 ? 0.035 : 0.065;
+  return count <= 0 ? 0.10 : 0.16;
 }
 
-// Texto del número/nombre según contraste con el relleno de la zona.
 function zoneLabelTier(count: number): string {
   if (count <= 0) return "is-empty";
   if (count <= 2) return "is-low";
@@ -69,8 +60,8 @@ function zoneLabelTier(count: number): string {
   return "is-high";
 }
 
-// En el mapa el nombre acompaña al número solo en zonas amplias para evitar
-// que se superpongan etiquetas; todas las zonas se identifican en los botones.
+// En la vista general se conservan algunas etiquetas para evitar saturación;
+// al acercar (zoom 13+) aparecen los nombres de las 15 localidades.
 const ZONES_WITH_NAME = new Set([
   "mina-clavero",
   "villa-de-las-rosas",
@@ -86,15 +77,17 @@ function zoneLabelIcon(
   name: string,
   count: number,
   selected: boolean,
+  zoom: number,
 ): L.DivIcon {
+  const showName = zoom >= 13 || ZONES_WITH_NAME.has(zoneId);
   const classes = [
     "map-zone-label",
     zoneLabelTier(count),
+    showName ? "has-name" : "",
     selected ? "is-selected" : "",
   ]
     .filter(Boolean)
     .join(" ");
-  const showName = ZONES_WITH_NAME.has(zoneId);
   return L.divIcon({
     className: "map-zone-icon",
     html: `<span class="${classes}"><span class="map-zone-label-count">${count}</span>${showName ? `<span class="map-zone-label-name">${escapeHtml(name)}</span>` : ""}</span>`,
@@ -103,67 +96,17 @@ function zoneLabelIcon(
   });
 }
 
-// Burbuja de precio estilo portal inmobiliario: pill blanca con precio en
-// azul Riviera y puntita inferior. Al tocarla se abre la tarjeta ficha.
-function priceBubbleIcon(property: Property): L.DivIcon {
-  const price = formatPrice(property.price, property.currency);
-  const perMonth = property.priceFrequency ? ` /${escapeHtml(property.priceFrequency)}` : "";
-  return L.divIcon({
-    className: "map-price-icon",
-    html: `<span class="map-price-bubble"><span>${escapeHtml(price)}${perMonth}</span></span>`,
-    iconSize: [0, 0],
-    iconAnchor: [0, 0],
-  });
-}
-
-function propertyPopupHtml(property: Property): string {
-  const image = property.images?.[0];
-  const specs = [
-    property.surface ? `${property.surface} ${property.surfaceUnit === "ha" ? "ha" : "m²"}` : null,
-    property.bedrooms ? `${property.bedrooms} dorm.` : null,
-    property.bathrooms ? `${property.bathrooms} baño${property.bathrooms === 1 ? "" : "s"}` : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-  const price = formatPrice(property.price, property.currency);
-  const perMonth = property.priceFrequency ? ` /${escapeHtml(property.priceFrequency)}` : "";
-  const href = `/propiedad/${encodeURIComponent(property.slug)}/`;
-  return `<div class="map-popup-card">
-    ${image ? `<img class="map-popup-image" src="${escapeHtml(image)}" alt="" loading="lazy" />` : ""}
-    <div class="map-popup-body">
-      <strong class="map-popup-title">${escapeHtml(property.title)}</strong>
-      <span class="map-popup-location">${escapeHtml(property.location)}</span>
-      ${specs ? `<span class="map-popup-specs">${escapeHtml(specs)}</span>` : ""}
-      <span class="map-popup-price">${escapeHtml(price)}${perMonth}</span>
-      <a class="map-popup-link" href="${escapeHtml(href)}">Ver ficha completa</a>
-    </div>
-  </div>`;
-}
-
-// Posición referencial de cada propiedad: centro de su localidad con un
-// desplazamiento determinístico hacia el sur por índice (cada burbuja
-// ~4,4 km más al sur que la anterior), para que no se pisen entre sí. No es
-// la ubicación exacta del inmueble (igual que las zonas del mapa).
-function propertyLatLng(property: Property, indexInLocation: number): [number, number] | null {
-  const location = TRASLASIERRA_MAP_LOCATIONS.find((candidate) =>
-    mapLocationMatchesProperty(property, candidate),
-  );
-  if (!location) return null;
-  return [
-    location.lat - 0.024 - indexInLocation * 0.04,
-    location.lng + indexInLocation * 0.012,
-  ];
-}
-
 export default function TraslasierraMap({ properties, selectedLocationId, onSelectLocation }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markersRef = useRef<Map<string, L.Marker>>(new Map());
   const polygonsRef = useRef<Map<string, L.Polygon>>(new Map());
-  const priceMarkersRef = useRef<L.Marker[]>([]);
   const selectRef = useRef(onSelectLocation);
+  const selectedLocationRef = useRef(selectedLocationId);
   selectRef.current = onSelectLocation;
+  selectedLocationRef.current = selectedLocationId;
   const [showSearchArea, setShowSearchArea] = useState(false);
+  const [mapZoom, setMapZoom] = useState(0);
   const initialFitDoneRef = useRef(false);
 
   // Crear el mapa una sola vez (Leaflet imperativo, sin re-renders costosos).
@@ -173,9 +116,9 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
 
     const map = L.map(container, {
       minZoom: 7,
-      maxZoom: 16,
+      maxZoom: 19,
       zoomControl: false,
-      attributionControl: false,
+      attributionControl: true,
       scrollWheelZoom: false,
       tapTolerance: 15,
       zoomSnap: 0.25,
@@ -186,34 +129,44 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
       markerZoomAnimation: true,
     });
     mapRef.current = map;
-    // Sin tiles ni escala: solo las zonas sobre fondo blanco. Los controles
-    // de zoom son botones propios redondeados en React.
 
-    // Contorno del área de cobertura (corredor completo) sobre las zonas.
+    // Tiles estándar solicitados solo para el área visible; el control de
+    // atribución permanece siempre a la vista, tal como requiere OSM.
+    L.tileLayer(OSM_TILE_URL, {
+      attribution: OSM_ATTRIBUTION,
+      minZoom: 7,
+      maxZoom: 19,
+      maxNativeZoom: 19,
+      updateWhenIdle: true,
+      keepBuffer: 2,
+    }).addTo(map);
+    L.control.scale({ imperial: false, metric: true, position: "bottomleft", maxWidth: 110 }).addTo(map);
+
+    // Contorno del corredor, deliberadamente discontinuo para diferenciarlo
+    // de los límites administrativos que se ven en el mapa base.
     L.polygon(CORRIDOR_BOUNDARY as unknown as L.LatLngExpression[], {
       color: "#1d2c83",
-      weight: 2.5,
-      opacity: 0.9,
+      weight: 2,
+      opacity: 0.85,
+      dashArray: "7 6",
       fillOpacity: 0,
       interactive: false,
     }).addTo(map);
 
-    // Encuadre inicial pegado al mosaico: las zonas ocupan casi todo el
-    // panel (mapa grande), con poco aire lateral.
     const isSmall = window.matchMedia("(max-width: 640px)").matches;
+    const syncZoom = () => setMapZoom(map.getZoom());
+    const onMoveEnd = () => {
+      if (initialFitDoneRef.current) setShowSearchArea(true);
+    };
+    map.on("zoomend", syncZoom);
+    map.on("dragend zoomend", onMoveEnd);
     map.fitBounds(CORRIDOR_BOUNDS, {
       paddingTopLeft: isSmall ? [10, 50] : [26, 30],
       paddingBottomRight: isSmall ? [10, 50] : [26, 30],
     });
     initialFitDoneRef.current = true;
+    syncZoom();
 
-    // Patrón portal: al arrastrar, ofrecer "Buscar en esta zona".
-    const onMoveEnd = () => {
-      if (initialFitDoneRef.current) setShowSearchArea(true);
-    };
-    map.on("dragend zoomend", onMoveEnd);
-
-    // Reflejar el tema en el contenedor (el fondo cambia en dark).
     const syncTheme = () => container.classList.toggle("is-dark", isDarkTheme());
     syncTheme();
     const observer = new MutationObserver(syncTheme);
@@ -221,84 +174,57 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
 
     return () => {
       observer.disconnect();
+      map.off("zoomend", syncZoom);
       map.off("dragend zoomend", onMoveEnd);
       markersRef.current.clear();
       polygonsRef.current.clear();
-      priceMarkersRef.current = [];
       map.remove();
       mapRef.current = null;
     };
   }, []);
 
-  // Pintar/actualizar las zonas y sus números cuando cambian las
-  // propiedades o la selección. Sin círculos: cada localidad es un
-  // polígono coloreado según su cantidad de avisos.
+  // Pintar/actualizar las zonas y sus etiquetas cuando cambian los avisos,
+  // la selección o el zoom (para mostrar todos los nombres al acercar).
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-
-    // Burbujas de precio: se recrean en cada cambio (son pocas, liviano).
-    priceMarkersRef.current.forEach((marker) => marker.remove());
-    priceMarkersRef.current = [];
-    const indexByLocation = new Map<string, number>();
-    properties.forEach((property) => {
-      const location = TRASLASIERRA_MAP_LOCATIONS.find((candidate) =>
-        mapLocationMatchesProperty(property, candidate),
-      );
-      if (!location) return;
-      const index = indexByLocation.get(location.id) ?? 0;
-      indexByLocation.set(location.id, index + 1);
-      const position = propertyLatLng(property, index);
-      if (!position) return;
-      const marker = L.marker(position, {
-        icon: priceBubbleIcon(property),
-        interactive: true,
-        keyboard: true,
-        title: property.title,
-        zIndexOffset: 1000,
-      }).addTo(map);
-      marker.bindPopup(propertyPopupHtml(property), {
-        className: "map-property-popup",
-        maxWidth: 280,
-        closeButton: true,
-      });
-      priceMarkersRef.current.push(marker);
-    });
 
     LOCALITY_ZONES.forEach((zone) => {
       const location = TRASLASIERRA_MAP_LOCATIONS.find((candidate) => candidate.id === zone.id);
       if (!location) return;
       const count = countPropertiesForMapLocation(properties, location);
       const selected = location.id === selectedLocationId;
+      const fillOpacity = zoneFillOpacity(count, selected, mapZoom);
 
       let polygon = polygonsRef.current.get(zone.id);
       if (!polygon) {
         polygon = L.polygon(zone.ring as unknown as L.LatLngExpression[], {
-          color: "#ffffff",
-          weight: 2,
-          opacity: 1,
+          color: selected ? "#148267" : "#ffffff",
+          weight: selected ? 3 : 1.5,
+          opacity: 0.9,
           fillColor: zoneFillColor(count),
-          fillOpacity: zoneFillOpacity(count, selected),
+          fillOpacity,
         }).addTo(map);
         polygon.on("click", () => selectRef.current(location));
         polygon.on("mouseover", () => {
-          polygon?.setStyle({ weight: 3.5, color: selected ? "#148267" : "#ffffff" });
+          polygon?.setStyle({ weight: 3, color: "#148267" });
           polygon?.bringToFront();
         });
         polygon.on("mouseout", () => {
+          const isSelected = selectedLocationRef.current === location.id;
           polygon?.setStyle({
-            weight: selected ? 3.5 : 2,
-            color: selected ? "#148267" : "#ffffff",
+            weight: isSelected ? 3 : 1.5,
+            color: isSelected ? "#148267" : "#ffffff",
           });
         });
         polygonsRef.current.set(zone.id, polygon);
       } else {
         polygon.setStyle({
           color: selected ? "#148267" : "#ffffff",
-          weight: selected ? 3.5 : 2,
-          opacity: 1,
+          weight: selected ? 3 : 1.5,
+          opacity: 0.9,
           fillColor: zoneFillColor(count),
-          fillOpacity: zoneFillOpacity(count, selected),
+          fillOpacity,
         });
       }
 
@@ -306,18 +232,20 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
       let marker = markersRef.current.get(zone.id);
       if (!marker) {
         marker = L.marker(labelLatLng, {
-          icon: zoneLabelIcon(zone.id, zone.name, count, selected),
+          icon: zoneLabelIcon(zone.id, zone.name, count, selected, mapZoom),
           interactive: true,
           keyboard: true,
           title: `${zone.name}: ${count} ${count === 1 ? "propiedad" : "propiedades"}`,
+          riseOnHover: true,
         }).addTo(map);
         marker.on("click", () => selectRef.current(location));
         markersRef.current.set(zone.id, marker);
       } else {
-        marker.setIcon(zoneLabelIcon(zone.id, zone.name, count, selected));
+        marker.setIcon(zoneLabelIcon(zone.id, zone.name, count, selected, mapZoom));
+        marker.setZIndexOffset(selected ? 1000 : 0);
       }
     });
-  }, [properties, selectedLocationId]);
+  }, [properties, selectedLocationId, mapZoom]);
 
   const fitCorridor = () => {
     const map = mapRef.current;
@@ -352,8 +280,8 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
   };
 
   return (
-    <div className="traslasierra-map traslasierra-map-leaflet" role="region" aria-label="Mapa interactivo con 15 zonas de referencia de Traslasierra, Córdoba">
-      <div ref={containerRef} className="traslasierra-map-canvas traslasierra-map-canvas-leaflet" aria-label="Mapa dividido en 15 zonas aproximadas de Traslasierra, desde Mina Clavero hasta Las Chacras Sur. Tocá una zona para ver sus propiedades." />
+    <div className="traslasierra-map traslasierra-map-leaflet" role="region" aria-label="Mapa cartográfico interactivo con 15 localidades de Traslasierra, Córdoba">
+      <div ref={containerRef} className="traslasierra-map-canvas traslasierra-map-canvas-leaflet" aria-label="Mapa de calles y localidades con zonas inmobiliarias orientativas. Acercá para ver los nombres y los edificios que estén cartografiados." />
 
       {showSearchArea ? (
         <button type="button" className="map-search-area" onClick={searchThisArea}>
@@ -365,7 +293,6 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
         </button>
       ) : null}
 
-      {/* Controles propios: zoom redondeado y encuadre (identidad Riviera) */}
       <div className="map-controls" aria-label="Controles del mapa">
         <div className="map-zoom-controls">
           <button type="button" className="map-zoom-button" onClick={zoomIn} aria-label="Acercar el mapa">+</button>
@@ -379,8 +306,8 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
         </div>
       </div>
 
-      <button type="button" className="map-fit-department" onClick={fitCorridor}>Ver todo el departamento</button>
-      <p className="map-3d-hint">Arrastrá para moverte · Pellizcá para acercar · Tocá una zona para ver sus propiedades</p>
+      <button type="button" className="map-fit-department" onClick={fitCorridor}>Ver todas las localidades</button>
+      <p className="map-3d-hint">Acercá para ver calles, nombres y edificios que estén cartografiados. Las zonas son orientativas, no límites oficiales; los avisos se muestran por localidad y no tienen pines exactos.</p>
     </div>
   );
 }
