@@ -203,8 +203,8 @@ export default function Home() {
           <div className="regional-explorer" aria-labelledby="regional-explorer-title">
             <div className="regional-explorer-copy">
               <span className="eyebrow">TRASLASIERRA · CÓRDOBA</span>
-              <h3 id="regional-explorer-title">Explorá el valle por localidad.</h3>
-              <p>Recorré la zona y encontrá publicaciones cerca del paisaje que te gusta.</p>
+              <h3 id="regional-explorer-title">Explorá el departamento por localidad.</h3>
+              <p>Recorré el Departamento San Javier y encontrá publicaciones cerca del paisaje que te gusta.</p>
               <label className="regional-search-field" htmlFor="property-location-search">
                 <span><Search size={14} aria-hidden="true" /> Buscar por localidad o palabra clave</span>
                 <div className="regional-search-input-wrap">
@@ -223,11 +223,11 @@ export default function Home() {
                   return <button key={location.id} type="button" className={`regional-locality-button${active ? " is-active" : ""}`} aria-pressed={active} onClick={() => toggleMapLocation(location)}><span>{location.name}</span><small>{count}</small></button>;
                 })}
               </div>
-              <p className="map-location-note"><MapPin size={14} aria-hidden="true" /> Cada bloque es una localidad de referencia con su cantidad de avisos, no la dirección exacta de cada propiedad.</p>
+              <p className="map-location-note"><MapPin size={14} aria-hidden="true" /> Cada etiqueta es una localidad de referencia del departamento con su cantidad de avisos, no la dirección exacta de cada propiedad.</p>
             </div>
             <div className="regional-map-panel">
               <div className="regional-map-heading">
-                <div><span>MAPA INTERACTIVO</span><strong>Valle de Traslasierra</strong></div>
+                <div><span>MAPA DEL DEPARTAMENTO</span><strong>Departamento San Javier</strong></div>
                 <span className="regional-map-area">Córdoba · Argentina</span>
               </div>
               <DeferredTraslasierraMap properties={mapProperties} selectedLocationId={selectedMapLocation?.id ?? null} onSelectLocation={toggleMapLocation} />
