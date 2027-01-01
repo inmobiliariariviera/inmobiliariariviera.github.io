@@ -41,9 +41,6 @@ const LABEL_OFFSETS_DESKTOP: Record<string, [number, number]> = {
   nono: [-65, 15],
   "arroyo-de-los-patos": [75, -15],
   "mina-clavero": [-85, -5],
-  "villa-cura-brochero": [70, -20],
-  "san-lorenzo": [-75, -15],
-  panaholma: [0, -30],
 };
 const LABEL_OFFSETS_MOBILE: Record<string, [number, number]> = {
   "villa-dolores": [-5, 26],
@@ -52,11 +49,8 @@ const LABEL_OFFSETS_MOBILE: Record<string, [number, number]> = {
   "los-hornillos": [30, -30],
   "las-rabonas": [35, 22],
   nono: [-70, 4],
-  "arroyo-de-los-patos": [40, -10],
-  "mina-clavero": [-85, -8],
-  "villa-cura-brochero": [50, -30],
-  "san-lorenzo": [-80, -18],
-  panaholma: [0, -32],
+  "arroyo-de-los-patos": [-5, -14],
+  "mina-clavero": [-90, -18],
 };
 // Tiles raster de OpenStreetMap (gratuitos, sin clave). En modo oscuro se
 // aplica un filtro CSS suave sobre el contenedor para no necesitar otra capa.
@@ -128,11 +122,12 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
     }).addTo(map);
 
     // Encuadre inicial: corredor de localidades con aire extra (las
-    // etiquetas desplazadas necesitan margen). El límite departamental
-    // completo se ve con el botón del mapa.
+    // etiquetas desplazadas necesitan margen). Va desde San Javier ·
+    // Yacanto hasta Mina Clavero como localidad más al norte; el límite
+    // departamental completo se ve con el botón del mapa.
     const isSmall = window.matchMedia("(max-width: 640px)").matches;
     map.fitBounds(LOCALITIES_BOUNDS, {
-      paddingTopLeft: isSmall ? [26, 96] : [80, 84],
+      paddingTopLeft: isSmall ? [26, 64] : [80, 60],
       paddingBottomRight: isSmall ? [26, 64] : [80, 36],
     });
 

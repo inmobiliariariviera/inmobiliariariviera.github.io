@@ -11,6 +11,10 @@ export type TraslasierraMapLocation = {
 
 // Centros de localidades, no coordenadas de parcelas ni de propiedades.
 // Referencias consultadas en Open-Meteo Geocoding y OpenStreetMap Nominatim.
+// Alcance del mapa: desde San Javier · Yacanto hasta Mina Clavero (la más
+// al norte). Villa Cura Brochero, San Lorenzo y Panaholma quedan fuera de
+// las etiquetas del mapa, aunque siguen reconocidas como localidades de
+// Traslasierra en locationScopes.ts para clasificar propiedades.
 export const TRASLASIERRA_MAP_LOCATIONS: readonly TraslasierraMapLocation[] = [
   { id: "villa-dolores", name: "Villa Dolores", lat: -31.94504, lng: -65.19025, searchTerms: ["Villa Dolores"] },
   { id: "san-javier-yacanto", name: "San Javier · Yacanto", lat: -32.03257, lng: -65.03397, searchTerms: ["San Javier", "Yacanto", "Loma Bola"] },
@@ -20,9 +24,6 @@ export const TRASLASIERRA_MAP_LOCATIONS: readonly TraslasierraMapLocation[] = [
   { id: "nono", name: "Nono", lat: -31.79723, lng: -65.00256, searchTerms: ["Nono"] },
   { id: "arroyo-de-los-patos", name: "Arroyo de los Patos", lat: -31.76949, lng: -65.00093, searchTerms: ["Arroyo de los Patos"] },
   { id: "mina-clavero", name: "Mina Clavero", lat: -31.72945, lng: -65.00501, searchTerms: ["Mina Clavero"] },
-  { id: "villa-cura-brochero", name: "Villa Cura Brochero", lat: -31.70598, lng: -65.01852, searchTerms: ["Villa Cura Brochero"] },
-  { id: "san-lorenzo", name: "San Lorenzo", lat: -31.66980, lng: -65.01681, searchTerms: ["San Lorenzo"] },
-  { id: "panaholma", name: "Panaholma", lat: -31.63308, lng: -65.05499, searchTerms: ["Panaholma"] },
 ];
 
 export function findMapLocation(id: string | null | undefined): TraslasierraMapLocation | undefined {
