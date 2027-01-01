@@ -76,7 +76,7 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
   const perf = perfRef.current;
   const selectRef = useRef(onSelectLocation);
   selectRef.current = onSelectLocation;
-  const [is3d, setIs3d] = useState(true);
+  const [is3d, setIs3d] = useState(false);
   const [mapReady, setMapReady] = useState(false);
 
   const features = useMemo(
@@ -110,8 +110,8 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
       style: isDarkTheme() ? DARK_STYLE : LIGHT_STYLE,
       center: CENTER,
       zoom: 9.1,
-      pitch: perf.pitch,
-      bearing: -18,
+      pitch: 0,
+      bearing: 0,
       attributionControl: { compact: true },
       cooperativeGestures: true,
       pixelRatio: perf.pixelRatio,
@@ -125,6 +125,7 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
     map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
 
     map.on("load", () => {
+      // Fuente de elevación: se registra pero el terreno solo se activa en Vista 3D.
       map.addSource("terrarium", {
         type: "raster-dem",
         tiles: TERRAIN_TILES,
@@ -132,7 +133,6 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
         tileSize: 256,
         maxzoom: perf.terrainMaxZoom,
       });
-      map.setTerrain({ source: "terrarium", exaggeration: perf.exaggeration });
 
       map.addSource("localities-3d", {
         type: "geojson",
@@ -160,6 +160,7 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
         id: "localities-3d-blocks",
         type: "fill-extrusion",
         source: "localities-3d",
+        layout: { visibility: "none" },
         paint: {
           "fill-extrusion-color": [
             "case",
@@ -312,11 +313,14 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
+    const blocksLayer = map.getLayer("localities-3d-blocks");
     if (is3d) {
       map.setTerrain({ source: "terrarium", exaggeration: perf.exaggeration });
+      if (blocksLayer) map.setLayoutProperty("localities-3d-blocks", "visibility", "visible");
       map.easeTo({ pitch: perf.pitch, bearing: -18, duration: perf.easeDuration });
     } else {
       map.setTerrain(null);
+      if (blocksLayer) map.setLayoutProperty("localities-3d-blocks", "visibility", "none");
       map.easeTo({ pitch: 0, bearing: 0, duration: perf.easeDuration });
     }
   }, [is3d, mapReady, perf]);
@@ -332,13 +336,13 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
   }, [mapReady]);
 
   return (
-    <div className="traslasierra-map traslasierra-map-3d" role="region" aria-label="Mapa 3D interactivo de localidades de Traslasierra">
-      <div ref={containerRef} className="traslasierra-map-canvas" aria-label="Mapa 3D de Traslasierra, Córdoba. Tocá una localidad para filtrar propiedades." />
+    <div className="traslasierra-map traslasierra-map-3d" role="region" aria-label="Mapa interactivo de localidades de Traslasierra">
+      <div ref={containerRef} className="traslasierra-map-canvas" aria-label="Mapa de Traslasierra, Córdoba. Tocá una localidad para filtrar propiedades." />
       <div className="map-view-toggle" role="group" aria-label="Vista del mapa">
+        <button type="button" className={!is3d ? "is-active" : ""} aria-pressed={!is3d} onClick={() => setIs3d(false)}>Vista 2D</button>
         <button type="button" className={is3d ? "is-active" : ""} aria-pressed={is3d} onClick={() => setIs3d(true)}>Vista 3D</button>
-        <button type="button" className={!is3d ? "is-active" : ""} aria-pressed={!is3d} onClick={() => setIs3d(false)}>Vista plana</button>
       </div>
-      <p className="map-3d-hint">Arrastrá para girar · Pellizcá o scroll para acercar · Tocá una localidad</p>
+      <p className="map-3d-hint">{is3d ? "Arrastrá para girar · Pellizcá o scroll para acercar · Tocá una localidad" : "Arrastrá para moverte · Pellizcá o scroll para acercar · Tocá una localidad"}</p>
     </div>
   );
 }

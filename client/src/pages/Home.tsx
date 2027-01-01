@@ -102,7 +102,7 @@ export default function Home() {
 
   usePageMetadata({
     title: "Propiedades en Traslasierra | RIVIERA Inmobiliaria",
-    description: "Explorá el mapa 3D y las propiedades de Traslasierra, Córdoba. Casas, campos y terrenos en venta o alquiler con atención directa de RIVIERA Inmobiliaria.",
+    description: "Explorá el mapa interactivo y las propiedades de Traslasierra, Córdoba. Casas, campos y terrenos en venta o alquiler con atención directa de RIVIERA Inmobiliaria.",
     url: `${PUBLIC_SITE_URL}/`,
     image: BRAND_IMAGE_URL,
   });
@@ -227,7 +227,7 @@ export default function Home() {
             </div>
             <div className="regional-map-panel">
               <div className="regional-map-heading">
-                <div><span>MAPA 3D INTERACTIVO</span><strong>Valle de Traslasierra</strong></div>
+                <div><span>MAPA INTERACTIVO</span><strong>Valle de Traslasierra</strong></div>
                 <span className="regional-map-area">Córdoba · Argentina</span>
               </div>
               <DeferredTraslasierraMap properties={mapProperties} selectedLocationId={selectedMapLocation?.id ?? null} onSelectLocation={toggleMapLocation} />
