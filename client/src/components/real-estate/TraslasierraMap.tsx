@@ -16,11 +16,12 @@ type Props = {
   onSelectLocation: (location: TraslasierraMapLocation) => void;
 };
 
-// Mapa 2D coroplético con Leaflet + OpenStreetMap (sin Google, sin WebGL,
-// sin satélite): el corredor Mina Clavero -> Las Chacras dividido en zonas
-// por localidad, cada zona pintada según la cantidad de avisos (escala de
-// azules Riviera) con el número grande adentro. Patrón de explorador tipo
-// Deinmobiliarios adaptado con identidad propia Riviera.
+// Mapa 2D coroplético grande sobre fondo blanco (sin tiles de calles, sin
+// Google, sin WebGL, sin satélite): solo se muestran las zonas indicadas
+// del corredor Mina Clavero -> Las Chacras, cada una pintada con tonos de
+// azul según la cantidad de avisos (de menos intenso a más intenso) y con
+// el número grande adentro. Patrón de explorador tipo Deinmobiliarios
+// adaptado con identidad propia Riviera.
 // - Clic en una zona (o en su número) filtra por esa localidad.
 // - Burbujas de precio por propiedad; al tocarlas se abre la ficha.
 // - Al mover el mapa aparece "Buscar en esta zona".
@@ -30,11 +31,8 @@ type Props = {
 const CORRIDOR_BOUNDS = L.latLngBounds(
   CORRIDOR_BOUNDARY.map(([lat, lng]) => L.latLng(lat, lng)),
 );
-// Única capa base: tiles raster públicos de OpenStreetMap (2D plano,
-// gratuitos y sin clave). Nada de Google ni de plataformas externas.
-const STREET_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-const ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
+// Sin capa base de tiles: el fondo es blanco (o oscuro en dark) y solo se
+// dibujan las zonas del corredor. Nada de mapa cuadrado de fondo.
 
 function isDarkTheme() {
   return document.documentElement.dataset.theme === "dark";
@@ -175,7 +173,7 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
       minZoom: 7,
       maxZoom: 16,
       zoomControl: false,
-      attributionControl: true,
+      attributionControl: false,
       scrollWheelZoom: false,
       tapTolerance: 15,
       zoomSnap: 0.25,
@@ -186,13 +184,8 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
       markerZoomAnimation: true,
     });
     mapRef.current = map;
-    // Sin control de zoom de Leaflet: van botones propios redondeados en React.
-    L.control.scale({ imperial: false, position: "bottomleft" }).addTo(map);
-
-    L.tileLayer(STREET_TILES, {
-      attribution: ATTRIBUTION,
-      maxZoom: 19,
-    }).addTo(map);
+    // Sin tiles ni escala: solo las zonas sobre fondo blanco. Los controles
+    // de zoom son botones propios redondeados en React.
 
     // Contorno del área de cobertura (corredor completo) sobre las zonas.
     L.polygon(CORRIDOR_BOUNDARY as unknown as L.LatLngExpression[], {
@@ -203,12 +196,12 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
       interactive: false,
     }).addTo(map);
 
-    // Encuadre inicial: todo el corredor Mina Clavero -> Las Chacras para
-    // que el mosaico de zonas se vea completo desde el arranque.
+    // Encuadre inicial pegado al mosaico: las zonas ocupan casi todo el
+    // panel (mapa grande), con poco aire lateral.
     const isSmall = window.matchMedia("(max-width: 640px)").matches;
     map.fitBounds(CORRIDOR_BOUNDS, {
-      paddingTopLeft: isSmall ? [14, 54] : [48, 48],
-      paddingBottomRight: isSmall ? [14, 54] : [48, 48],
+      paddingTopLeft: isSmall ? [10, 50] : [26, 30],
+      paddingBottomRight: isSmall ? [10, 50] : [26, 30],
     });
     initialFitDoneRef.current = true;
 
@@ -218,7 +211,7 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
     };
     map.on("dragend zoomend", onMoveEnd);
 
-    // Reflejar el tema en el contenedor (el CSS oscurece los tiles en dark).
+    // Reflejar el tema en el contenedor (el fondo cambia en dark).
     const syncTheme = () => container.classList.toggle("is-dark", isDarkTheme());
     syncTheme();
     const observer = new MutationObserver(syncTheme);
@@ -329,8 +322,8 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
     if (!map) return;
     const isSmall = window.matchMedia("(max-width: 640px)").matches;
     map.fitBounds(CORRIDOR_BOUNDS, {
-      paddingTopLeft: isSmall ? [14, 54] : [48, 48],
-      paddingBottomRight: isSmall ? [14, 54] : [48, 48],
+      paddingTopLeft: isSmall ? [10, 50] : [26, 30],
+      paddingBottomRight: isSmall ? [10, 50] : [26, 30],
     });
   };
 

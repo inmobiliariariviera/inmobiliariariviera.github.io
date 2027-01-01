@@ -5230,9 +5230,9 @@ html[data-theme="dark"] .footer-copyright { color: #c6d0ff; }
 .regional-map-heading > div span { color: #69749a; font-size: 9px; font-weight: 800; letter-spacing: .14em; }
 .regional-map-heading strong { color: #152d43; font-size: 15px; }
 .regional-map-area { color: #83909a; font-size: 11px; font-weight: 650; white-space: nowrap; }
-.regional-map-viewport { min-height: 360px; }
-.traslasierra-map { width: 100%; height: 100%; min-height: 360px; }
-.traslasierra-map .leaflet-container { width: 100%; height: 100%; min-height: 360px; font-family: inherit; z-index: 0; }
+.regional-map-viewport { min-height: 520px; }
+.traslasierra-map { width: 100%; height: 100%; min-height: 520px; }
+.traslasierra-map .leaflet-container { width: 100%; height: 100%; min-height: 520px; font-family: inherit; z-index: 0; }
 .regional-map-placeholder, .regional-map-loading { display: grid; place-items: center; align-content: center; gap: 8px; padding: 24px; text-align: center; color: #647281; background: linear-gradient(160deg,#eef3ee,#e6ecf7); }
 .regional-map-placeholder strong { color: #152d43; font-size: 16px; }
 .regional-map-placeholder span:last-child { font-size: 12px; }
@@ -5252,13 +5252,13 @@ html[data-theme="dark"] .regional-map-panel { background: #141c2b; border-color:
 html[data-theme="dark"] .regional-map-heading, html[data-theme="dark"] .regional-map-footer { border-color: #263145; }
 @media (max-width: 950px) {
   .regional-explorer { grid-template-columns: minmax(0,1fr); }
-  .regional-map-viewport, .traslasierra-map, .traslasierra-map .leaflet-container { min-height: 340px; }
+  .regional-map-viewport, .traslasierra-map, .traslasierra-map .leaflet-container { min-height: 480px; }
 }
 @media (max-width: 600px) {
   .regional-explorer { padding: 16px; gap: 16px; }
   .regional-explorer-copy h3 { font-size: 21px; }
   .regional-locality-button { min-height: 42px; font-size: 13px; }
-  .regional-map-viewport, .traslasierra-map, .traslasierra-map .leaflet-container { min-height: 420px; }
+  .regional-map-viewport, .traslasierra-map, .traslasierra-map .leaflet-container { min-height: 520px; }
   .regional-map-footer { flex-direction: column; align-items: flex-start; gap: 4px; }
 }
 /* Medidas en teléfono: botones del hero proporcionados, sin ocupar toda la pantalla */
@@ -5273,17 +5273,19 @@ html[data-theme="dark"] .regional-map-heading, html[data-theme="dark"] .regional
   .hero-actions .button { flex-basis: 100%; }
 }
 
-/* Mapa 2D liviano de Traslasierra (Leaflet, sin WebGL): etiquetas por localidad */
-.traslasierra-map-leaflet { position: relative; display: grid; grid-template-rows: minmax(0,1fr) auto; min-height: 360px; overflow: hidden; background: #eef1fa; }
-.traslasierra-map-canvas-leaflet { position: relative; width: 100%; height: 100%; min-height: 300px; }
-.traslasierra-map-canvas-leaflet .leaflet-container { width: 100%; height: 100%; font-family: inherit; background: #eef1fa; }
+/* Mapa 2D coroplético grande de Traslasierra (Leaflet, sin WebGL, sin
+   tiles): solo las zonas sobre fondo blanco */
+.traslasierra-map-leaflet { position: relative; display: grid; grid-template-rows: minmax(0,1fr) auto; min-height: 520px; overflow: hidden; background: #fff; }
+.traslasierra-map-canvas-leaflet { position: relative; width: 100%; height: 100%; min-height: 460px; }
+.traslasierra-map-canvas-leaflet.leaflet-container, .traslasierra-map .leaflet-container { width: 100%; height: 100%; font-family: inherit; background: #fff !important; }
 .traslasierra-map-canvas-leaflet .leaflet-control-attribution { font-size: 9px; background: rgba(255,255,255,.82); color: #64719b; }
 .traslasierra-map-canvas-leaflet .leaflet-bar a { border-radius: 8px; }
 html[data-theme="dark"] .traslasierra-map-canvas-leaflet .leaflet-control-attribution { background: rgba(20,28,43,.88); color: #aeb9cf; }
 html[data-theme="dark"] .traslasierra-map-canvas-leaflet .leaflet-control-attribution a { color: #aeb9cf; }
-/* En modo oscuro los tiles OSM se oscurecen con filtro (sin cambiar de capa) */
-.traslasierra-map-canvas-leaflet.is-dark .leaflet-tile-pane { filter: invert(0.92) hue-rotate(180deg) saturate(0.7) brightness(0.92); }
-.traslasierra-map-canvas-leaflet.is-dark .leaflet-container { background: #141c2b; }
+/* Fondo oscuro en modo noche: las zonas se siguen leyendo sobre oscuro */
+html[data-theme="dark"] .traslasierra-map-leaflet { background: #141c2b; }
+html[data-theme="dark"] .traslasierra-map .leaflet-container { background: #141c2b !important; }
+.traslasierra-map-canvas-leaflet.is-dark.leaflet-container { background: #141c2b !important; }
 /* Botón para volver a ver todo el departamento + etiqueta departamental */
 .map-fit-department { position: absolute; top: 12px; left: 12px; z-index: 500; min-height: 36px; padding: 0 14px; border: 1px solid rgba(255,255,255,.7); border-radius: 999px; background: rgba(255,255,255,.95); color: #1d2c83; font: inherit; font-size: 12px; font-weight: 750; cursor: pointer; box-shadow: 0 4px 12px rgba(25,43,94,.16); }
 .map-fit-department:hover, .map-fit-department:focus-visible { background: #1d2c83; color: #fff; }
@@ -5303,7 +5305,7 @@ html[data-theme="dark"] .map-3d-hint { background: rgba(20,28,43,.96); border-to
 .map-popup-content span { color: #647281; font-size: 12px; }
 .map-popup-content button { margin-top: 6px; padding: 8px 12px; border: 0; border-radius: 8px; background: #1d2c83; color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 @media (max-width: 600px) {
-  .traslasierra-map-leaflet { min-height: 420px; }
+  .traslasierra-map-leaflet { min-height: 520px; }
   .map-3d-hint { font-size: 10.5px; padding: 8px 10px; }
 }
 
@@ -5343,11 +5345,11 @@ html[data-theme="dark"] .map-3d-hint { background: rgba(20,28,43,.96); border-to
   pointer-events: none;
 }
 .map-zone-label-count {
-  font-size: 27px; font-weight: 900; line-height: 1; letter-spacing: -.01em;
+  font-size: 34px; font-weight: 900; line-height: 1; letter-spacing: -.01em;
   text-shadow: 0 1px 6px rgba(255,255,255,.45);
 }
 .map-zone-label-name {
-  max-width: 118px; font-size: 11px; font-weight: 800; line-height: 1.15;
+  max-width: 132px; font-size: 12px; font-weight: 800; line-height: 1.15;
   white-space: normal; text-shadow: 0 1px 5px rgba(255,255,255,.55);
 }
 .map-zone-label.is-empty { color: #44507a; }
@@ -5364,8 +5366,8 @@ html[data-theme="dark"] .map-zone-label.is-empty .map-zone-label-count,
 html[data-theme="dark"] .map-zone-label.is-empty .map-zone-label-name { text-shadow: 0 1px 6px rgba(8,12,28,.8); }
 html[data-theme="dark"] .map-zone-label.is-low { color: #101c4e; }
 @media (max-width: 600px) {
-  .map-zone-label-count { font-size: 20px; }
-  .map-zone-label-name { max-width: 84px; font-size: 9px; }
+  .map-zone-label-count { font-size: 26px; }
+  .map-zone-label-name { max-width: 96px; font-size: 10px; }
 }
 
 /* Controles 2D del mapa (patrón portal inmobiliario, identidad Riviera):

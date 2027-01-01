@@ -232,8 +232,8 @@ export default function Home() {
               </div>
               <DeferredTraslasierraMap properties={mapProperties} selectedLocationId={selectedMapLocation?.id ?? null} onSelectLocation={toggleMapLocation} />
               <div className="regional-map-footer">
-                <span>Cartografía © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a></span>
-                <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">Reportar un problema</a>
+                <span>Zonas de referencia por localidad · Más azul intenso, más avisos</span>
+                <span>Departamento San Javier · Córdoba</span>
               </div>
             </div>
           </div>
