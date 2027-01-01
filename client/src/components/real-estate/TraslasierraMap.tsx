@@ -16,14 +16,14 @@ type Props = {
   onSelectLocation: (location: TraslasierraMapLocation) => void;
 };
 
-type BaseLayerId = "map" | "satellite";
-
-// Mapa profesional 2D liviano con Leaflet (sin WebGL): patrón de explorador
-// inmobiliario tipo Deinmobiliarios adaptado con identidad propia Riviera.
-// - Burbujas de precio por propiedad (posición referencial por localidad).
-// - Popup con foto, precio y ficha al tocar una burbuja.
-// - Selector de capa Mapa / Satélite y botón de encuadre del departamento.
-// - Etiquetas por localidad con cantidad de avisos (solo hasta Mina Clavero).
+// Mapa 2D liviano con Leaflet + OpenStreetMap (sin Google, sin WebGL, sin
+// satélite): patrón de explorador inmobiliario tipo Deinmobiliarios
+// adaptado con identidad propia Riviera.
+// - Vista plana limpia, límites suaves y nombres de localidad legibles.
+// - Burbujas de precio por propiedad; al tocarlas se abre la tarjeta ficha.
+// - Al mover el mapa aparece "Buscar en esta zona" (patrón portal).
+// - Controles propios: zoom +/-, encuadre de localidades y departamento.
+// - Etiquetas por localidad con cantidad de avisos (hasta Mina Clavero).
 // La vista inicial encuadra el corredor de localidades con aire para que las
 // etiquetas no se pisen; el botón "Ver todo el departamento" muestra el
 // límite completo del Departamento San Javier.
@@ -57,13 +57,11 @@ const LABEL_OFFSETS_MOBILE: Record<string, [number, number]> = {
   "arroyo-de-los-patos": [-55, -20],
   "mina-clavero": [-95, -22],
 };
-// Capas base gratuitas sin clave. La satelital usa los tiles públicos de
-// Esri World Imagery (mismo criterio que OSM: atribución visible).
+// Única capa base: tiles raster públicos de OpenStreetMap (2D plano,
+// gratuitos y sin clave). Nada de Google ni de plataformas externas.
 const STREET_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-const SATELLITE_TILES =
-  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 const ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>';
+  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
 
 function isDarkTheme() {
   return document.documentElement.dataset.theme === "dark";
@@ -94,7 +92,7 @@ function labelIcon(location: TraslasierraMapLocation, count: number, selected: b
 }
 
 // Burbuja de precio estilo portal inmobiliario: pill blanca con precio en
-// azul Riviera y puntita inferior. Al tocarla se abre la ficha (popup).
+// azul Riviera y puntita inferior. Al tocarla se abre la tarjeta ficha.
 function priceBubbleIcon(property: Property): L.DivIcon {
   const price = formatPrice(property.price, property.currency);
   const perMonth = property.priceFrequency ? ` /${escapeHtml(property.priceFrequency)}` : "";
@@ -117,6 +115,7 @@ function propertyPopupHtml(property: Property): string {
     .join(" · ");
   const price = formatPrice(property.price, property.currency);
   const perMonth = property.priceFrequency ? ` /${escapeHtml(property.priceFrequency)}` : "";
+  const href = `/propiedad/${encodeURIComponent(property.slug)}/`;
   return `<div class="map-popup-card">
     ${image ? `<img class="map-popup-image" src="${escapeHtml(image)}" alt="" loading="lazy" />` : ""}
     <div class="map-popup-body">
@@ -124,7 +123,7 @@ function propertyPopupHtml(property: Property): string {
       <span class="map-popup-location">${escapeHtml(property.location)}</span>
       ${specs ? `<span class="map-popup-specs">${escapeHtml(specs)}</span>` : ""}
       <span class="map-popup-price">${escapeHtml(price)}${perMonth}</span>
-      <a class="map-popup-link" href="#propiedades">Ver en el listado</a>
+      <a class="map-popup-link" href="${escapeHtml(href)}">Ver ficha completa</a>
     </div>
   </div>`;
 }
@@ -151,10 +150,10 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
   const markersRef = useRef<Map<string, L.Marker>>(new Map());
   const circlesRef = useRef<Map<string, L.Circle>>(new Map());
   const priceMarkersRef = useRef<L.Marker[]>([]);
-  const baseLayersRef = useRef<Record<BaseLayerId, L.TileLayer> | null>(null);
   const selectRef = useRef(onSelectLocation);
   selectRef.current = onSelectLocation;
-  const [baseLayer, setBaseLayer] = useState<BaseLayerId>("map");
+  const [showSearchArea, setShowSearchArea] = useState(false);
+  const initialFitDoneRef = useRef(false);
 
   // Crear el mapa una sola vez (Leaflet imperativo, sin re-renders costosos).
   useEffect(() => {
@@ -163,7 +162,7 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
 
     const map = L.map(container, {
       minZoom: 7,
-      maxZoom: 17,
+      maxZoom: 16,
       zoomControl: false,
       attributionControl: true,
       scrollWheelZoom: false,
@@ -179,15 +178,10 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
     // Sin control de zoom de Leaflet: van botones propios redondeados en React.
     L.control.scale({ imperial: false, position: "bottomleft" }).addTo(map);
 
-    const street = L.tileLayer(STREET_TILES, {
+    L.tileLayer(STREET_TILES, {
       attribution: ATTRIBUTION,
       maxZoom: 19,
     }).addTo(map);
-    const satellite = L.tileLayer(SATELLITE_TILES, {
-      attribution: ATTRIBUTION,
-      maxZoom: 19,
-    });
-    baseLayersRef.current = { map: street, satellite };
 
     // Límite departamental: relleno suave + borde Riviera.
     L.polygon(SAN_JAVIER_DEPARTMENT_BOUNDARY as unknown as L.LatLngExpression[], {
@@ -208,6 +202,13 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
       paddingTopLeft: isSmall ? [26, 64] : [80, 60],
       paddingBottomRight: isSmall ? [26, 64] : [80, 36],
     });
+    initialFitDoneRef.current = true;
+
+    // Patrón portal: al arrastrar, ofrecer "Buscar en esta zona".
+    const onMoveEnd = () => {
+      if (initialFitDoneRef.current) setShowSearchArea(true);
+    };
+    map.on("dragend zoomend", onMoveEnd);
 
     // Reflejar el tema en el contenedor (el CSS oscurece los tiles en dark).
     const syncTheme = () => container.classList.toggle("is-dark", isDarkTheme());
@@ -217,27 +218,14 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
 
     return () => {
       observer.disconnect();
+      map.off("dragend zoomend", onMoveEnd);
       markersRef.current.clear();
       circlesRef.current.clear();
       priceMarkersRef.current = [];
-      baseLayersRef.current = null;
       map.remove();
       mapRef.current = null;
     };
   }, []);
-
-  // Cambiar capa base (Mapa / Satélite) sin recrear el mapa.
-  useEffect(() => {
-    const map = mapRef.current;
-    const layers = baseLayersRef.current;
-    if (!map || !layers) return;
-    const active = baseLayer === "satellite" ? layers.satellite : layers.map;
-    const inactive = baseLayer === "satellite" ? layers.map : layers.satellite;
-    if (map.hasLayer(inactive)) map.removeLayer(inactive);
-    if (!map.hasLayer(active)) active.addTo(map);
-    // En satélite no tiene sentido el filtro oscuro sobre los tiles.
-    containerRef.current?.classList.toggle("is-satellite", baseLayer === "satellite");
-  }, [baseLayer]);
 
   // Actualizar marcadores, círculos y burbujas de precio cuando cambian
   // propiedades o selección.
@@ -250,8 +238,6 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
     priceMarkersRef.current = [];
     const indexByLocation = new Map<string, number>();
     properties.forEach((property) => {
-      const latlng = propertyLatLng(property, 0);
-      if (!latlng) return;
       const location = TRASLASIERRA_MAP_LOCATIONS.find((candidate) =>
         mapLocationMatchesProperty(property, candidate),
       );
@@ -336,30 +322,42 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
   const zoomIn = () => mapRef.current?.zoomIn();
   const zoomOut = () => mapRef.current?.zoomOut();
 
+  // "Buscar en esta zona": recentra en el corredor y selecciona la
+  // localidad más cercana al centro visible, como hace el portal al
+  // confirmar la búsqueda por mapa.
+  const searchThisArea = () => {
+    const map = mapRef.current;
+    setShowSearchArea(false);
+    if (!map) return;
+    const center = map.getCenter();
+    let nearest: TraslasierraMapLocation | null = null;
+    let nearestDistance = Number.POSITIVE_INFINITY;
+    TRASLASIERRA_MAP_LOCATIONS.forEach((location) => {
+      const distance = center.distanceTo(L.latLng(location.lat, location.lng));
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearest = location;
+      }
+    });
+    if (nearest) selectRef.current(nearest);
+  };
+
   return (
     <div className="traslasierra-map traslasierra-map-leaflet" role="region" aria-label="Mapa interactivo del Departamento San Javier, Traslasierra">
       <div ref={containerRef} className="traslasierra-map-canvas traslasierra-map-canvas-leaflet" aria-label="Mapa del Departamento San Javier, Córdoba. Tocá una localidad o una burbuja de precio para ver propiedades." />
 
-      {/* Controles profesionales: capa, zoom y encuadre (identidad Riviera) */}
+      {showSearchArea ? (
+        <button type="button" className="map-search-area" onClick={searchThisArea}>
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false">
+            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="M16 16l4.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          Buscar en esta zona
+        </button>
+      ) : null}
+
+      {/* Controles propios: zoom redondeado y encuadre (identidad Riviera) */}
       <div className="map-controls" aria-label="Controles del mapa">
-        <div className="map-layer-switch" role="group" aria-label="Tipo de mapa">
-          <button
-            type="button"
-            className={baseLayer === "map" ? "is-active" : ""}
-            aria-pressed={baseLayer === "map"}
-            onClick={() => setBaseLayer("map")}
-          >
-            Mapa
-          </button>
-          <button
-            type="button"
-            className={baseLayer === "satellite" ? "is-active" : ""}
-            aria-pressed={baseLayer === "satellite"}
-            onClick={() => setBaseLayer("satellite")}
-          >
-            Satélite
-          </button>
-        </div>
         <div className="map-zoom-controls">
           <button type="button" className="map-zoom-button" onClick={zoomIn} aria-label="Acercar el mapa">+</button>
           <button type="button" className="map-zoom-button" onClick={zoomOut} aria-label="Alejar el mapa">−</button>
