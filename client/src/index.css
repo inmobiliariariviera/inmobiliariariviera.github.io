@@ -5282,7 +5282,7 @@ html[data-theme="dark"] .regional-map-heading, html[data-theme="dark"] .regional
 .traslasierra-map-canvas .maplibregl-ctrl-group { border-radius: 10px; overflow: hidden; box-shadow: 0 8px 22px rgba(25,43,94,.18); }
 html[data-theme="dark"] .traslasierra-map-canvas .maplibregl-ctrl-attrib { background: rgba(20,28,43,.88); color: #aeb9cf; }
 html[data-theme="dark"] .traslasierra-map-canvas .maplibregl-ctrl-attrib a { color: #aeb9cf; }
-.map-view-toggle { position: absolute; top: 12px; left: 12px; z-index: 3; display: inline-flex; gap: 4px; padding: 4px; border: 1px solid rgba(255,255,255,.65); border-radius: 999px; background: rgba(255,255,255,.92); box-shadow: 0 10px 26px rgba(25,43,94,.18); backdrop-filter: blur(10px); }
+.map-view-toggle { position: absolute; top: 12px; left: 12px; z-index: 3; display: inline-flex; gap: 4px; padding: 4px; border: 1px solid rgba(255,255,255,.65); border-radius: 999px; background: rgba(255,255,255,.94); box-shadow: 0 4px 12px rgba(25,43,94,.16); }
 .map-view-toggle button { min-height: 34px; padding: 0 13px; border: 0; border-radius: 999px; background: transparent; color: #334275; font: inherit; font-size: 12px; font-weight: 750; cursor: pointer; transition: background .18s ease, color .18s ease; }
 .map-view-toggle button.is-active { background: #1d2c83; color: #fff; }
 .map-view-toggle button:focus-visible { outline: 3px solid #8798e8; outline-offset: 2px; }
@@ -5311,8 +5311,9 @@ html[data-theme="dark"] .traslasierra-map-3d .map-popup-content span { color: #a
   background: rgba(29,44,131,.92); color: #fff;
   font-family: "Manrope", sans-serif; font-size: 11px; font-weight: 800; line-height: 1;
   white-space: nowrap; cursor: pointer;
-  box-shadow: 0 6px 16px rgba(15,26,54,.35), 0 2px 0 rgba(15,26,54,.18);
+  box-shadow: 0 3px 8px rgba(15,26,54,.30);
   transform: translateY(-6px);
+  will-change: transform;
 }
 .map-locality-label > span:first-child { overflow: hidden; text-overflow: ellipsis; }
 .map-locality-label-count {

@@ -32,6 +32,27 @@ function isDarkTheme() {
   return document.documentElement.dataset.theme === "dark";
 }
 
+// Perfil de rendimiento: en pantallas chicas o con pocos núcleos el relieve 3D
+// se renderiza con menos detalle para que el mapa no se trabe al girar/zoom.
+function getMapPerformanceProfile() {
+  const isSmallScreen =
+    typeof window !== "undefined" &&
+    window.matchMedia("(max-width: 640px)").matches;
+  const cores =
+    typeof navigator !== "undefined" ? navigator.hardwareConcurrency ?? 4 : 4;
+  const lowPower = isSmallScreen || cores <= 4;
+  return {
+    lowPower,
+    pixelRatio: lowPower
+      ? Math.min(window.devicePixelRatio || 1, 1.5)
+      : Math.min(window.devicePixelRatio || 1, 2),
+    terrainMaxZoom: lowPower ? 12 : 15,
+    exaggeration: lowPower ? 1.2 : 1.35,
+    pitch: lowPower ? 50 : 55,
+    easeDuration: lowPower ? 450 : 700,
+  };
+}
+
 function polygonFor(location: TraslasierraMapLocation, radiusKm = 2.6): [number, number][] {
   const points: [number, number][] = [];
   const steps = 24;
@@ -50,6 +71,9 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
   const mapRef = useRef<maplibregl.Map | null>(null);
   const popupRef = useRef<maplibregl.Popup | null>(null);
   const markersRef = useRef<Map<string, { marker: maplibregl.Marker; element: HTMLButtonElement; badge: HTMLSpanElement }>>(new Map());
+  const perfRef = useRef<ReturnType<typeof getMapPerformanceProfile> | null>(null);
+  if (!perfRef.current) perfRef.current = getMapPerformanceProfile();
+  const perf = perfRef.current;
   const selectRef = useRef(onSelectLocation);
   selectRef.current = onSelectLocation;
   const [is3d, setIs3d] = useState(true);
@@ -86,10 +110,15 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
       style: isDarkTheme() ? DARK_STYLE : LIGHT_STYLE,
       center: CENTER,
       zoom: 9.1,
-      pitch: 55,
+      pitch: perf.pitch,
       bearing: -18,
       attributionControl: { compact: true },
       cooperativeGestures: true,
+      pixelRatio: perf.pixelRatio,
+      fadeDuration: 0,
+      refreshExpiredTiles: false,
+      maxPitch: 60,
+      canvasContextAttributes: { antialias: false, powerPreference: "high-performance" },
     });
     mapRef.current = map;
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
@@ -101,25 +130,13 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
         tiles: TERRAIN_TILES,
         encoding: "terrarium",
         tileSize: 256,
-        maxzoom: 15,
+        maxzoom: perf.terrainMaxZoom,
       });
-      map.setTerrain({ source: "terrarium", exaggeration: 1.35 });
+      map.setTerrain({ source: "terrarium", exaggeration: perf.exaggeration });
 
       map.addSource("localities-3d", {
         type: "geojson",
         data: featureCollection,
-      });
-
-      map.addLayer({
-        id: "localities-3d-hillshade",
-        type: "hillshade",
-        source: "terrarium",
-        paint: {
-          "hillshade-shadow-color": "#33415c",
-          "hillshade-highlight-color": "#ffffff",
-          "hillshade-accent-color": "#7d8aa5",
-          "hillshade-exaggeration": 0.55,
-        },
       });
 
       map.addLayer({
@@ -221,7 +238,21 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
     map.on("mouseenter", "localities-3d-blocks", () => { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", "localities-3d-blocks", () => { map.getCanvas().style.cursor = ""; });
 
+    // Pausar el render cuando el mapa sale de pantalla (ahorra batería/GPU).
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        const visible = entries[0]?.isIntersecting ?? true;
+        if (visible) {
+          map.resize();
+          map.triggerRepaint();
+        }
+      },
+      { threshold: 0.05 },
+    );
+    visibilityObserver.observe(container);
+
     return () => {
+      visibilityObserver.disconnect();
       markersRef.current.forEach(({ marker }) => marker.remove());
       markersRef.current.clear();
       popupRef.current?.remove();
@@ -282,13 +313,13 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
     const map = mapRef.current;
     if (!map || !mapReady) return;
     if (is3d) {
-      map.setTerrain({ source: "terrarium", exaggeration: 1.35 });
-      map.easeTo({ pitch: 55, bearing: -18, duration: 900 });
+      map.setTerrain({ source: "terrarium", exaggeration: perf.exaggeration });
+      map.easeTo({ pitch: perf.pitch, bearing: -18, duration: perf.easeDuration });
     } else {
       map.setTerrain(null);
-      map.easeTo({ pitch: 0, bearing: 0, duration: 700 });
+      map.easeTo({ pitch: 0, bearing: 0, duration: perf.easeDuration });
     }
-  }, [is3d, mapReady]);
+  }, [is3d, mapReady, perf]);
 
   useEffect(() => {
     const map = mapRef.current;
