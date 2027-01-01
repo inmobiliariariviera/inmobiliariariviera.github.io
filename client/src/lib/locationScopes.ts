@@ -6,6 +6,11 @@ export const LOCATION_SCOPE_LABELS: Record<LocationScope, string> = {
 };
 
 const traslasierraLocalities = [
+  "san humberto",
+  "san huberto",
+  "quebrada de los pozos",
+  "las chacras norte",
+  "las chacras sur",
   "loma bola",
   "mina clavero",
   "nono",

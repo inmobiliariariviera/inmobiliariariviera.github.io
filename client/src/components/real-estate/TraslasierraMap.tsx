@@ -69,14 +69,16 @@ function zoneLabelTier(count: number): string {
   return "is-high";
 }
 
-// Como en el patrón de referencia: el nombre completo va solo en las
-// zonas grandes; en las chicas va únicamente el número de avisos (el
-// nombre queda en el título accesible y en los botones de la página).
+// En el mapa el nombre acompaña al número solo en zonas amplias para evitar
+// que se superpongan etiquetas; todas las zonas se identifican en los botones.
 const ZONES_WITH_NAME = new Set([
   "mina-clavero",
-  "villa-dolores",
+  "villa-de-las-rosas",
   "san-javier-yacanto",
-  "las-chacras",
+  "la-poblacion",
+  "luyaba",
+  "la-paz",
+  "las-chacras-sur",
 ]);
 
 function zoneLabelIcon(
@@ -350,8 +352,8 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
   };
 
   return (
-    <div className="traslasierra-map traslasierra-map-leaflet" role="region" aria-label="Mapa interactivo por zonas del Departamento San Javier, Traslasierra">
-      <div ref={containerRef} className="traslasierra-map-canvas traslasierra-map-canvas-leaflet" aria-label="Mapa por zonas del Departamento San Javier, Córdoba, desde Mina Clavero hasta Las Chacras. Tocá una zona para ver sus propiedades." />
+    <div className="traslasierra-map traslasierra-map-leaflet" role="region" aria-label="Mapa interactivo con 15 zonas de referencia de Traslasierra, Córdoba">
+      <div ref={containerRef} className="traslasierra-map-canvas traslasierra-map-canvas-leaflet" aria-label="Mapa dividido en 15 zonas aproximadas de Traslasierra, desde Mina Clavero hasta Las Chacras Sur. Tocá una zona para ver sus propiedades." />
 
       {showSearchArea ? (
         <button type="button" className="map-search-area" onClick={searchThisArea}>
