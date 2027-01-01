@@ -236,7 +236,7 @@ export default function TraslasierraMap({ properties, selectedLocationId, onSele
     const map = mapRef.current;
     const source = map?.getSource("localities-3d") as maplibregl.GeoJSONSource | undefined;
     if (!map || !source || !mapReady) return;
-    source.setData(featureCollection as unknown as GeoJSON.FeatureCollection);
+    source.setData(featureCollection as unknown as Parameters<typeof source.setData>[0]);
   }, [featureCollection, mapReady]);
 
   useEffect(() => {
