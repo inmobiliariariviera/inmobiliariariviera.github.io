@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { properties as demoProperties, type Property } from "@/data/properties";
+import type { Property } from "@/data/properties";
 import { isSupabaseConfigured, propertyFromRow, supabase, type PropertyRow } from "@/lib/supabase";
 
 type PublicPropertiesState = {
@@ -9,9 +9,11 @@ type PublicPropertiesState = {
   isDemo: boolean;
 };
 
+// Catálogo público: únicamente las propiedades cargadas en Supabase.
+// Sin configuración de Supabase se muestra una lista vacía (nunca ejemplos).
 export function usePublicProperties(): PublicPropertiesState {
   const [state, setState] = useState<PublicPropertiesState>({
-    properties: isSupabaseConfigured ? [] : demoProperties,
+    properties: [],
     loading: isSupabaseConfigured,
     error: null,
     isDemo: !isSupabaseConfigured,
@@ -19,7 +21,7 @@ export function usePublicProperties(): PublicPropertiesState {
 
   useEffect(() => {
     if (!supabase) {
-      setState({ properties: demoProperties, loading: false, error: null, isDemo: true });
+      setState({ properties: [], loading: false, error: null, isDemo: true });
       return;
     }
     let active = true;

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { properties } from "@/data/properties";
 import {
   countPropertiesForMapLocation,
   findMapLocation,
@@ -10,13 +9,19 @@ describe("localidades del mapa de Traslasierra", () => {
   it("agrupa Loma Bola y San Javier en la zona de San Javier · Yacanto", () => {
     const locality = findMapLocation("san-javier-yacanto");
     expect(locality).toBeDefined();
-    expect(mapLocationMatchesProperty(properties[0], locality!)).toBe(true);
-    expect(mapLocationMatchesProperty(properties[1], locality!)).toBe(true);
+    expect(mapLocationMatchesProperty({ location: "Loma Bola, San Javier" }, locality!)).toBe(true);
+    expect(mapLocationMatchesProperty({ location: "San Javier" }, locality!)).toBe(true);
   });
 
   it("cuenta los avisos de la zona sin asignarlos a pines de parcelas", () => {
     const locality = findMapLocation("san-javier-yacanto");
-    expect(countPropertiesForMapLocation(properties, locality!)).toBe(3);
+    const sample = [
+      { location: "Loma Bola, San Javier" },
+      { location: "San Javier" },
+      { location: "San Javier" },
+      { location: "Las Rabonas" },
+    ];
+    expect(countPropertiesForMapLocation(sample, locality!)).toBe(3);
   });
 
   it("normaliza mayúsculas y tildes al comparar localidades", () => {
