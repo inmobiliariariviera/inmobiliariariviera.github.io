@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { CalendarPlus, LayoutGrid, List, Mail, MessageCircle, Phone, Plus, Search, Tag, Trash2, UserRound } from "lucide-react";
 import LeadPipeline from "@/components/real-estate/LeadPipeline";
 import type { PropertyRow } from "@/lib/supabase";
+import { getCRMQuickQueues, type CRMQuickFilter } from "@/lib/crmQuickQueues";
 
 type Stage = "new" | "contacted" | "visit" | "negotiation" | "won" | "lost";
 export type CRMLead = {
@@ -86,6 +87,7 @@ export default function CRMWorkspace({
   const [priorityFilter, setPriorityFilter] = useState("all");
   const [assigneeFilter, setAssigneeFilter] = useState("all");
   const [leadFormOpen, setLeadFormOpen] = useState(false);
+  const [quickFilter, setQuickFilter] = useState<CRMQuickFilter>("all");
   const staff = useMemo(() => team.filter((member) => member.role !== "user"), [team]);
   const propertyById = useMemo(() => new Map(properties.map((property) => [property.id, property.title])), [properties]);
   const teamById = useMemo(() => new Map(team.map((member) => [member.id, member.full_name || member.email || "Integrante del equipo"])), [team]);
@@ -96,14 +98,26 @@ export default function CRMWorkspace({
     });
     return map;
   }, [tasks]);
+  const quickQueues = useMemo(() => getCRMQuickQueues(allLeads, tasks), [allLeads, tasks]);
   const visibleLeads = useMemo(() => leads.filter((lead) =>
+    (quickFilter === "all" ||
+      (quickFilter === "new" && quickQueues.newLeadIds.has(lead.id)) ||
+      (quickFilter === "no-next-step" && quickQueues.noNextStepLeadIds.has(lead.id)) ||
+      (quickFilter === "overdue" && quickQueues.overdueLeadIds.has(lead.id))) &&
     (stageFilter === "all" || lead.stage === stageFilter) &&
     (priorityFilter === "all" || lead.priority === priorityFilter) &&
     (assigneeFilter === "all" || (assigneeFilter === "unassigned" ? !lead.assigned_to : lead.assigned_to === assigneeFilter)),
-  ), [leads, stageFilter, priorityFilter, assigneeFilter]);
-  const activeLeads = allLeads.filter((lead) => !["won", "lost"].includes(lead.stage));
-  const withoutNextStep = activeLeads.filter((lead) => !pendingTasksByLead.has(lead.id)).length;
-  const overdueTasks = tasks.filter((task) => task.lead_id && task.status === "pending" && new Date(task.due_at).getTime() < Date.now()).length;
+  ), [leads, stageFilter, priorityFilter, assigneeFilter, quickFilter, quickQueues]);
+  const toggleQuickFilter = (filter: Exclude<CRMQuickFilter, "all">) => {
+    setQuickFilter((current) => current === filter ? "all" : filter);
+    setStageFilter("all");
+  };
+  const quickFilterLabels: Record<CRMQuickFilter, string> = {
+    all: "",
+    new: "Consultas nuevas",
+    "no-next-step": "Activas sin próximo paso",
+    overdue: "Contactos con seguimiento vencido",
+  };
 
   const submitLead = async (event: FormEvent<HTMLFormElement>) => {
     const created = await onAddLead(event);
@@ -128,10 +142,10 @@ export default function CRMWorkspace({
       <div className="crm-heading-actions"><span className="admin-count-pill">{allLeads.length} contactos</span><button type="button" className="admin-primary-button" onClick={() => setLeadFormOpen((open) => !open)} aria-expanded={leadFormOpen}><Plus size={15} />{leadFormOpen ? "Cerrar alta" : "Nuevo contacto"}</button></div>
     </div>
 
-    <div className="crm-summary-strip" aria-label="Resumen de trabajo CRM">
-      <span><strong>{allLeads.filter((lead) => lead.stage === "new").length}</strong> nuevas</span>
-      <span><strong>{withoutNextStep}</strong> activas sin seguimiento</span>
-      <span className={overdueTasks ? "is-warning" : ""}><strong>{overdueTasks}</strong> tareas vencidas</span>
+    <div className="crm-summary-strip" aria-label="Filtros rápidos de trabajo CRM">
+      <button type="button" className={quickFilter === "new" ? "is-active" : ""} aria-pressed={quickFilter === "new"} aria-label={`Filtrar ${quickQueues.newCount} consultas nuevas`} onClick={() => toggleQuickFilter("new")}><strong>{quickQueues.newCount}</strong> consultas nuevas</button>
+      <button type="button" className={quickFilter === "no-next-step" ? "is-active" : ""} aria-pressed={quickFilter === "no-next-step"} aria-label={`Filtrar ${quickQueues.noNextStepCount} contactos activos sin próximo paso`} onClick={() => toggleQuickFilter("no-next-step")}><strong>{quickQueues.noNextStepCount}</strong> activas sin próximo paso</button>
+      <button type="button" className={`${quickQueues.overdueCount ? "is-warning" : ""} ${quickFilter === "overdue" ? "is-active" : ""}`} aria-pressed={quickFilter === "overdue"} aria-label={`Filtrar ${quickQueues.overdueCount} contactos con seguimiento vencido`} onClick={() => toggleQuickFilter("overdue")}><strong>{quickQueues.overdueCount}</strong> contactos con seguimiento vencido</button>
     </div>
 
     {leadFormOpen && <form className="admin-inline-form crm-contact-form crm-contact-form-expanded" onSubmit={(event) => void submitLead(event)}>
@@ -162,7 +176,7 @@ export default function CRMWorkspace({
         <button type="button" className={view === "list" ? "is-active" : ""} aria-pressed={view === "list"} onClick={() => setView("list")}><List size={15} /> Lista</button>
       </div>
     </div>
-    <div className="crm-results-caption"><span>{visibleLeads.length} de {leads.length} resultados{leads.length !== allLeads.length ? ` · ${allLeads.length} totales` : ""}</span>{(query.trim() || stageFilter !== "all" || priorityFilter !== "all" || assigneeFilter !== "all") && <button type="button" onClick={() => { setQuery(""); setStageFilter("all"); setPriorityFilter("all"); setAssigneeFilter("all"); }}>Limpiar filtros</button>}</div>
+    <div className="crm-results-caption"><span>{quickFilter !== "all" && <><strong>Vista:</strong> {quickFilterLabels[quickFilter]} · </>}{visibleLeads.length} de {leads.length} resultados{leads.length !== allLeads.length ? ` · ${allLeads.length} totales` : ""}</span>{(query.trim() || stageFilter !== "all" || priorityFilter !== "all" || assigneeFilter !== "all" || quickFilter !== "all") && <button type="button" onClick={() => { setQuery(""); setStageFilter("all"); setPriorityFilter("all"); setAssigneeFilter("all"); setQuickFilter("all"); }}>Limpiar filtros</button>}</div>
 
     {!visibleLeads.length ? <div className="admin-empty"><span className="admin-empty-icon"><Search size={20} /></span><strong>{query.trim() || stageFilter !== "all" || priorityFilter !== "all" || assigneeFilter !== "all" ? "No hay contactos con esos filtros" : "Todavía no hay contactos"}</strong><p>{query.trim() || stageFilter !== "all" || priorityFilter !== "all" || assigneeFilter !== "all" ? "Probá con otra búsqueda o quitá alguno de los filtros." : "Las consultas del sitio y los contactos del equipo aparecerán aquí."}</p></div> : view === "pipeline" ? <LeadPipeline
       leads={visibleLeads}
