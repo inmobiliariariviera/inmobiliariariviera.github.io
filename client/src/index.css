@@ -5333,6 +5333,41 @@ html[data-theme="dark"] .map-3d-hint { background: rgba(20,28,43,.96); border-to
   .map-locality-label-count { min-width: 18px; height: 18px; font-size: 10px; }
 }
 
+/* Etiquetas coropléticas de zona: número grande de avisos + nombre de la
+   localidad centrados dentro de cada polígono (sin círculos) */
+.map-zone-icon { background: transparent; border: 0; }
+.map-zone-label {
+  display: inline-flex; flex-direction: column; align-items: center; gap: 1px;
+  transform: translate(-50%, -50%); text-align: center;
+  font-family: "Manrope", sans-serif; line-height: 1; white-space: nowrap;
+  pointer-events: none;
+}
+.map-zone-label-count {
+  font-size: 27px; font-weight: 900; line-height: 1; letter-spacing: -.01em;
+  text-shadow: 0 1px 6px rgba(255,255,255,.45);
+}
+.map-zone-label-name {
+  max-width: 118px; font-size: 11px; font-weight: 800; line-height: 1.15;
+  white-space: normal; text-shadow: 0 1px 5px rgba(255,255,255,.55);
+}
+.map-zone-label.is-empty { color: #44507a; }
+.map-zone-label.is-empty .map-zone-label-count { text-shadow: 0 1px 4px rgba(255,255,255,.7); }
+.map-zone-label.is-low { color: #1d2c83; }
+.map-zone-label.is-mid, .map-zone-label.is-high { color: #fff; }
+.map-zone-label.is-mid .map-zone-label-count, .map-zone-label.is-high .map-zone-label-count,
+.map-zone-label.is-mid .map-zone-label-name, .map-zone-label.is-high .map-zone-label-name {
+  text-shadow: 0 1px 7px rgba(10,18,55,.55);
+}
+.map-zone-label.is-selected .map-zone-label-count { color: #5fd3ae; }
+html[data-theme="dark"] .map-zone-label.is-empty { color: #c3cdea; }
+html[data-theme="dark"] .map-zone-label.is-empty .map-zone-label-count,
+html[data-theme="dark"] .map-zone-label.is-empty .map-zone-label-name { text-shadow: 0 1px 6px rgba(8,12,28,.8); }
+html[data-theme="dark"] .map-zone-label.is-low { color: #101c4e; }
+@media (max-width: 600px) {
+  .map-zone-label-count { font-size: 20px; }
+  .map-zone-label-name { max-width: 84px; font-size: 9px; }
+}
+
 /* Controles 2D del mapa (patrón portal inmobiliario, identidad Riviera):
    zoom redondeado arriba a la derecha y botón "Buscar en esta zona" al mover */
 .map-controls { position: absolute; top: 12px; right: 12px; z-index: 600; display: flex; flex-direction: column; align-items: flex-end; pointer-events: none; }

@@ -23,6 +23,7 @@ const traslasierraLocalities = [
   "la poblacion",
   "luyaba",
   "la paz",
+  "las chacras",
   "las tapias",
   "villa sarmiento",
   "los pozos",
