@@ -3,6 +3,7 @@ import { Link, useLocation } from "wouter";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, MouseEvent } from "react";
 import { normalizePropertyCategory, PROPERTY_CATEGORIES } from "@/lib/propertyCategories";
+import { useTheme } from "@/contexts/ThemeContext";
 
 export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -10,13 +11,7 @@ export default function SiteHeader() {
   const [openCategoryOperation, setOpenCategoryOperation] = useState<"venta" | "alquiler" | null>(null);
   const [headerSearch, setHeaderSearch] = useState("");
   const [routeKey, setRouteKey] = useState(() => window.location.hash || window.location.search);
-  const [theme, setTheme] = useState<"light" | "dark">(() => {
-    try {
-      const saved = window.localStorage.getItem("riviera-theme") ?? window.localStorage.getItem("champaqui-theme");
-      return saved === "dark" ? "dark" : "light";
-    }
-    catch { return "light"; }
-  });
+  const { theme, toggleTheme: switchTheme } = useTheme();
   const [isScrolled, setIsScrolled] = useState(false);
   const [location, navigate] = useLocation();
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -24,14 +19,6 @@ export default function SiteHeader() {
   const headerNavRef = useRef<HTMLElement>(null);
   const isScrolledRef = useRef(false);
   const themeSwitchTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try {
-      window.localStorage.setItem("riviera-theme", theme);
-      window.localStorage.removeItem("champaqui-theme");
-    } catch { /* storage may be disabled */ }
-  }, [theme]);
 
   useEffect(() => {
     let frame = 0;
@@ -100,7 +87,7 @@ export default function SiteHeader() {
 
   const toggleTheme = () => {
     document.documentElement.classList.add("theme-switching");
-    setTheme((current) => current === "dark" ? "light" : "dark");
+    switchTheme?.();
     if (themeSwitchTimerRef.current !== null) window.clearTimeout(themeSwitchTimerRef.current);
     themeSwitchTimerRef.current = window.setTimeout(() => {
       document.documentElement.classList.remove("theme-switching");
@@ -233,7 +220,7 @@ export default function SiteHeader() {
       <header className={`site-header ${isScrolled ? "is-scrolled" : ""} ${searchOpen ? "search-open" : ""}`}>
       <div className="header-inner">
         <Link href="/" className="brand-lockup" aria-label="RIVIERA Inmobiliaria — inicio" onClick={goHome}>
-          <span className="brand-mark"><img src={`${import.meta.env.BASE_URL}riviera-brand-mark.png`} alt="Isotipo de montaña de RIVIERA" /></span>
+          <span className="brand-mark"><img src={`${import.meta.env.BASE_URL}riviera-brand-mark.png`} alt="" /></span>
           <span className="brand-text"><strong>RIVIERA</strong><small>INMOBILIARIA</small></span>
         </Link>
 

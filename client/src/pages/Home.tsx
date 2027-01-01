@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Facebook, Instagram, Search, SlidersHorizontal, X, Youtube } from "lucide-react";
 import SiteHeader from "@/components/real-estate/SiteHeader";
 import SiteFooter from "@/components/real-estate/SiteFooter";
+import FloatingWhatsAppButton from "@/components/real-estate/FloatingWhatsAppButton";
 import PropertyCard from "@/components/real-estate/PropertyCard";
 import PropertyFilters, { type PropertyFilterValues } from "@/components/real-estate/PropertyFilters";
 import TrustSection from "@/components/real-estate/TrustSection";
@@ -171,6 +172,7 @@ export default function Home() {
         </section>
       </main>
       <SiteFooter />
+      <FloatingWhatsAppButton />
 
       <Drawer open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
         <DrawerContent className="property-filter-drawer">

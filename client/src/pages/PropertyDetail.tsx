@@ -3,6 +3,7 @@ import { Bath, BedDouble, Check, ChevronRight, FileText, Heart, LayoutGrid, MapP
 import { useEffect, useMemo, useState } from "react";
 import SiteHeader from "@/components/real-estate/SiteHeader";
 import SiteFooter from "@/components/real-estate/SiteFooter";
+import FloatingWhatsAppButton from "@/components/real-estate/FloatingWhatsAppButton";
 import PropertyGallery from "@/components/real-estate/PropertyGallery";
 import PropertyAside from "@/components/real-estate/PropertyAside";
 import LeadInquiryForm from "@/components/real-estate/LeadInquiryForm";
@@ -189,6 +190,7 @@ export default function PropertyDetail() {
         </div>
       </main>
       <SiteFooter />
+      <FloatingWhatsAppButton message={`Hola, me interesa consultar por ${property.title}.`} />
       <div className="property-mobile-cta">
         {property.demo ? <a className="button button-primary" href={inquiryUrl} target="_blank" rel="noopener noreferrer"><MessageSquareText size={17} /> Consultar</a> : <button className="button button-primary" type="button" onClick={scrollToInquiry}><MessageSquareText size={17} /> Consultar</button>}
         <a className="button button-whatsapp" href={inquiryUrl} target="_blank" rel="noopener noreferrer" aria-label="Consultar esta propiedad por WhatsApp"><WhatsAppIcon size={19} /></a>
